@@ -46,6 +46,64 @@ export async function POST(
         ? parsed.data.frameworks
         : ws.frameworks;
 
+    const { count: regCount } = await supabase
+      .from("regulation_chunks")
+      .select("*", { count: "exact", head: true })
+      .in("regulation_code", frameworks);
+
+    if (!regCount || regCount === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Regulatory corpus is not seeded for the selected framework(s). Run 'npm run seed' first.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const wantsStream = req.headers
+      .get("accept")
+      ?.includes("text/event-stream");
+
+    if (wantsStream) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          const sendEvent = (event: string, data: unknown) => {
+            controller.enqueue(
+              encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+            );
+          };
+
+          try {
+            const auditRun = await runComplianceAudit(
+              workspaceId,
+              frameworks,
+              (progress) => {
+                sendEvent("progress", progress);
+              }
+            );
+            sendEvent("complete", { auditRun });
+          } catch (err) {
+            sendEvent("error", {
+              error:
+                err instanceof Error ? err.message : "Compliance audit failed",
+            });
+          } finally {
+            controller.close();
+          }
+        },
+      });
+
+      return new Response(stream, {
+        headers: {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+        },
+      });
+    }
+
     const auditRun = await runComplianceAudit(workspaceId, frameworks);
     return NextResponse.json({ auditRun }, { status: 201 });
   } catch (err) {

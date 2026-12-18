@@ -38,7 +38,7 @@ export async function POST(
           .from("chat_messages")
           .select("role, content")
           .eq("workspace_id", workspaceId)
-          .order("created_at", { ascending: true })
+          .order("created_at", { ascending: false })
           .limit(12),
       ]);
 
@@ -64,12 +64,12 @@ export async function POST(
       return NextResponse.json({ error: userErr.message }, { status: 500 });
     }
 
-    // 2. Generate grounded answer
+    // 2. Generate grounded answer (reverse descending rows back to chronological order)
     const { answer, citations } = await answerGroundedQuestion({
       workspaceId,
       question: parsed.data.question,
       frameworks,
-      history: (historyRows ?? []) as Array<{
+      history: (historyRows ?? []).slice().reverse() as Array<{
         role: "user" | "assistant";
         content: string;
       }>,

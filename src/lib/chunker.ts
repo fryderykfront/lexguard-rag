@@ -14,6 +14,39 @@ export interface DocumentChunk {
 }
 
 /**
+ * Converts HTML (e.g. from mammoth DOCX conversion) into plain text while
+ * preserving h1-h4 headings as Markdown headings so section chunking retains them.
+ */
+export function htmlToStructuredText(html: string): string {
+  const decodeEntities = (s: string) =>
+    s
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'");
+
+  return decodeEntities(
+    html
+      .replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/gi, (_m, level, inner) => {
+        const hashes = "#".repeat(Number(level));
+        const cleanInner = inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        return cleanInner ? `\n\n${hashes} ${cleanInner}\n\n` : "\n\n";
+      })
+      .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_m, inner) => {
+        const cleanInner = inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        return cleanInner ? `\n\n- ${cleanInner}\n\n` : "\n\n";
+      })
+      .replace(/<\/(?:p|div|tr|blockquote|section|article)>/gi, "\n\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+  )
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
  * Extracts text (page-by-page where possible) from PDF, DOCX, TXT, or Markdown buffers.
  */
 export async function parseUploadedDocument(
@@ -43,8 +76,8 @@ export async function parseUploadedDocument(
     mimeType ===
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   ) {
-    const result = await mammoth.extractRawText({ buffer });
-    const text = (result.value || "").trim();
+    const result = await mammoth.convertToHtml({ buffer });
+    const text = htmlToStructuredText(result.value || "");
     return {
       pages: text ? [{ pageNumber: 1, text }] : [],
       totalChars: text.length,

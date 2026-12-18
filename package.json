@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx scripts/seed-regulations.ts"
+    "test": "tsx --test src/lib/__tests__/*.test.ts",
+    "seed": "tsx scripts/seed-regulations.ts",
+    "eval": "tsx scripts/eval-audit.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

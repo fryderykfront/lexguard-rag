@@ -30,6 +30,56 @@ export function getEmbeddingModel(): string {
 }
 
 /**
+ * Retries transient Gemini API errors (429 rate limits, 503/500, network resets)
+ * with exponential backoff and jitter.
+ */
+export async function withRetry<T>(
+  fn: () => Promise<T>,
+  maxRetries = 3,
+  baseDelayMs = 600
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const status =
+        typeof err === "object" && err !== null && "status" in err
+          ? Number((err as { status?: unknown }).status)
+          : undefined;
+      const isTransient =
+        status === 429 ||
+        status === 500 ||
+        status === 503 ||
+        /429|503|500|RESOURCE_EXHAUSTED|UNAVAILABLE|rate limit|ECONNRESET|ETIMEDOUT/i.test(
+          msg
+        );
+
+      if (!isTransient || attempt === maxRetries) {
+        throw err;
+      }
+
+      const jitter = Math.floor(Math.random() * 200);
+      const delay = baseDelayMs * 2 ** attempt + jitter;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  throw lastError;
+}
+
+/**
+ * Wrapper around Gemini generateContent with automatic transient-error retries.
+ */
+export async function generateContentWithRetry(
+  params: Parameters<GoogleGenAI["models"]["generateContent"]>[0]
+) {
+  const ai = getGeminiClient();
+  return withRetry(() => ai.models.generateContent(params));
+}
+
+/**
  * Generates a 768-dimensional embedding vector using Gemini's embedding model.
  */
 export async function embedText(
@@ -37,14 +87,16 @@ export async function embedText(
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY" = "RETRIEVAL_DOCUMENT"
 ): Promise<number[]> {
   const ai = getGeminiClient();
-  const response = await ai.models.embedContent({
-    model: getEmbeddingModel(),
-    contents: text,
-    config: {
-      taskType,
-      outputDimensionality: 768,
-    },
-  });
+  const response = await withRetry(() =>
+    ai.models.embedContent({
+      model: getEmbeddingModel(),
+      contents: text,
+      config: {
+        taskType,
+        outputDimensionality: 768,
+      },
+    })
+  );
 
   const values = response.embeddings?.[0]?.values;
   if (!values || values.length === 0) {

@@ -58,6 +58,10 @@ export function AuditReport({
   onAuditComplete,
 }: AuditReportProps) {
   const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState<{
+    completed: number;
+    total: number;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<AuditStatus | "ALL">("ALL");
   const [frameworkFilter, setFrameworkFilter] = useState<FrameworkCode | "ALL">(
@@ -68,21 +72,81 @@ export function AuditReport({
   async function handleRunAudit() {
     setError(null);
     setRunning(true);
+    setProgress(null);
     try {
       const res = await fetch(`/api/workspaces/${workspaceId}/audit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
         body: JSON.stringify({ frameworks }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Audit failed");
+
+      const contentType = res.headers.get("content-type") || "";
+      if (!res.ok || !contentType.includes("text/event-stream")) {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Audit failed");
+        }
+        onAuditComplete(data.auditRun);
+        return;
       }
-      onAuditComplete(data.auditRun);
+
+      const reader = res.body?.getReader();
+      if (!reader) {
+        throw new Error("Streaming response body unavailable.");
+      }
+
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let completedRun: AuditRun | null = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop() ?? "";
+
+        for (const frame of frames) {
+          const lines = frame.split("\n");
+          let eventType = "message";
+          let dataStr = "";
+          for (const line of lines) {
+            if (line.startsWith("event:")) {
+              eventType = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              dataStr += line.slice(5).trim();
+            }
+          }
+          if (!dataStr) continue;
+          const payload = JSON.parse(dataStr);
+
+          if (eventType === "progress") {
+            setProgress({
+              completed: payload.completed,
+              total: payload.total,
+            });
+          } else if (eventType === "complete") {
+            completedRun = payload.auditRun as AuditRun;
+          } else if (eventType === "error") {
+            throw new Error(payload.error || "Audit failed");
+          }
+        }
+      }
+
+      if (completedRun) {
+        onAuditComplete(completedRun);
+      } else {
+        throw new Error("Audit stream ended without a completed report.");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Audit failed");
     } finally {
       setRunning(false);
+      setProgress(null);
     }
   }
 
@@ -240,7 +304,9 @@ export function AuditReport({
             {running ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Running Audit (~15-30s)...
+                {progress
+                  ? `Running Audit (${progress.completed}/${progress.total})...`
+                  : "Running Audit..."}
               </>
             ) : (
               <>

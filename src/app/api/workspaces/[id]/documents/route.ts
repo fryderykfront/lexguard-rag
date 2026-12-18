@@ -6,6 +6,9 @@ import { SAMPLE_CLIENT_POLICY } from "@/lib/regulations-seed";
 
 export const maxDuration = 60;
 
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_CHUNKS = 150;
+
 export async function POST(
   req: Request,
   context: { params: Promise<{ id: string }> }
@@ -39,6 +42,17 @@ export async function POST(
           { status: 400 }
         );
       }
+      if (file.size > MAX_FILE_BYTES) {
+        return NextResponse.json(
+          {
+            error: `File exceeds the 10 MB upload limit (${(
+              file.size /
+              (1024 * 1024)
+            ).toFixed(1)} MB).`,
+          },
+          { status: 413 }
+        );
+      }
       filename = file.name;
       mimeType = file.type || "application/octet-stream";
       const arrayBuffer = await file.arrayBuffer();
@@ -62,6 +76,14 @@ export async function POST(
     }
 
     const chunks = chunkParsedPages(pages);
+    if (chunks.length > MAX_CHUNKS) {
+      return NextResponse.json(
+        {
+          error: `Document produced ${chunks.length} chunks, exceeding the ${MAX_CHUNKS}-chunk limit. Please split it into smaller policy documents.`,
+        },
+        { status: 400 }
+      );
+    }
     const supabase = getSupabaseAdmin();
 
     // 1. Create document record

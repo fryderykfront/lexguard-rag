@@ -2,8 +2,8 @@ import { getSupabaseAdmin } from "./supabase";
 import {
   AUDIT_FINDING_SCHEMA,
   embedText,
+  generateContentWithRetry,
   getChatModel,
-  getGeminiClient,
   toPgVector,
 } from "./gemini";
 import {
@@ -119,7 +119,6 @@ async function evaluateSingleRequirement(
           .join("\n\n")
       : "No relevant excerpts found in the uploaded client documents.";
 
-  const ai = getGeminiClient();
   const prompt = `You are a senior EU regulatory compliance lawyer auditing a client's policy strictly against the provided statutory excerpts.
 
 REQUIREMENT TO AUDIT:
@@ -140,7 +139,7 @@ RULES:
 4. Copy short verbatim snippets into statute_quote and client_quote (leave client_quote empty if not addressed).
 5. Provide concise, practical legal remediation wording a lawyer can paste into a redline.`;
 
-  const response = await ai.models.generateContent({
+  const response = await generateContentWithRetry({
     model: getChatModel(),
     contents: prompt,
     config: {
@@ -175,13 +174,20 @@ RULES:
   };
 }
 
+export interface AuditProgressEvent {
+  completed: number;
+  total: number;
+  finding: Omit<AuditFinding, "id" | "audit_run_id" | "created_at">;
+}
+
 /**
  * Runs the full compliance audit across all checklist items for the selected frameworks
  * and persists the audit run + findings to Supabase.
  */
 export async function runComplianceAudit(
   workspaceId: string,
-  frameworks: FrameworkCode[]
+  frameworks: FrameworkCode[],
+  onProgress?: (event: AuditProgressEvent) => void | Promise<void>
 ) {
   const supabase = getSupabaseAdmin();
   const activeChecks = AUDIT_CHECKLIST.filter((c) =>
@@ -195,9 +201,21 @@ export async function runComplianceAudit(
   for (let i = 0; i < activeChecks.length; i += batchSize) {
     const batch = activeChecks.slice(i, i + batchSize);
     const batchResults = await Promise.all(
-      batch.map((req) => evaluateSingleRequirement(workspaceId, req))
+      batch.map(async (req) => {
+        const finding = await evaluateSingleRequirement(workspaceId, req);
+        return finding;
+      })
     );
-    evaluated.push(...batchResults);
+    for (const finding of batchResults) {
+      evaluated.push(finding);
+      if (onProgress) {
+        await onProgress({
+          completed: evaluated.length,
+          total: activeChecks.length,
+          finding,
+        });
+      }
+    }
   }
 
   const summary: AuditSummary = {
@@ -246,6 +264,34 @@ export async function runComplianceAudit(
 }
 
 /**
+ * Condenses a follow-up legal question into a standalone search query using recent turns
+ * so hybrid retrieval captures referenced articles, clauses, or concepts.
+ */
+async function rewriteFollowUpQuery(
+  question: string,
+  history: Array<{ role: "user" | "assistant"; content: string }>
+): Promise<string> {
+  if (history.length === 0) return question;
+
+  const recent = history
+    .slice(-4)
+    .map((m) => `${m.role.toUpperCase()}: ${m.content.slice(0, 400)}`)
+    .join("\n");
+
+  try {
+    const response = await generateContentWithRetry({
+      model: getChatModel(),
+      contents: `Rewrite the follow-up question into a concise standalone legal search query (under 35 words) preserving any GDPR / EU AI Act article numbers, policy clauses, or topics from the conversation. Return ONLY the rewritten query text.\n\nCONVERSATION:\n${recent}\n\nFOLLOW-UP QUESTION:\n${question}`,
+      config: { temperature: 0 },
+    });
+    const rewritten = response.text?.trim();
+    return rewritten && rewritten.length >= 3 ? rewritten : question;
+  } catch {
+    return question;
+  }
+}
+
+/**
  * Grounded Q&A over both the regulatory corpus and the client's uploaded policies.
  */
 export async function answerGroundedQuestion(params: {
@@ -256,9 +302,11 @@ export async function answerGroundedQuestion(params: {
 }): Promise<{ answer: string; citations: SourceCitation[] }> {
   const { workspaceId, question, frameworks, history = [] } = params;
 
+  const retrievalQuery = await rewriteFollowUpQuery(question, history);
+
   const { regulationHits, clientHits } = await retrieveDualContext({
     workspaceId,
-    query: question,
+    query: retrievalQuery,
     frameworks,
     regLimit: 5,
     clientLimit: 5,
@@ -297,7 +345,6 @@ export async function answerGroundedQuestion(params: {
     .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
     .join("\n");
 
-  const ai = getGeminiClient();
   const prompt = `You are LexGuard, a strictly grounded EU legal compliance assistant (GDPR & EU AI Act) supporting qualified lawyers.
 
 INSTRUCTIONS:
@@ -314,7 +361,7 @@ ${recentHistory ? `CONVERSATION HISTORY:\n${recentHistory}\n` : ""}
 LAWYER QUESTION:
 ${question}`;
 
-  const response = await ai.models.generateContent({
+  const response = await generateContentWithRetry({
     model: getChatModel(),
     contents: prompt,
     config: {

@@ -8,6 +8,44 @@ import { chunkParsedPages, parseUploadedDocument } from "../src/lib/chunker";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 
+function extractEurLexMetadata(
+  code: string,
+  sectionHeading: string,
+  content: string,
+  pageNumber: number
+): { articleRef: string; topic: string } {
+  const combined = `${sectionHeading}\n${content.slice(0, 300)}`;
+  const articleMatch = combined.match(/\bArticle\s+(\d+[a-z]?)\b/i);
+  if (articleMatch) {
+    return {
+      articleRef: `${code} Art. ${articleMatch[1]}`,
+      topic: "Article",
+    };
+  }
+  const annexMatch = combined.match(/\bANNEX\s+([IVXLC]+|\d+)\b/i);
+  if (annexMatch) {
+    return {
+      articleRef: `${code} Annex ${annexMatch[1].toUpperCase()}`,
+      topic: "Annex",
+    };
+  }
+  const recitalMatch = combined.match(/^\s*\((\d{1,3})\)\s+/m);
+  if (recitalMatch) {
+    return {
+      articleRef: `${code} Recital ${recitalMatch[1]}`,
+      topic: "Recital",
+    };
+  }
+  const fallback =
+    sectionHeading && sectionHeading !== "General"
+      ? sectionHeading
+      : `p. ${pageNumber}`;
+  return {
+    articleRef: `${code} ${fallback}`.slice(0, 120),
+    topic: "Official Text",
+  };
+}
+
 /**
  * CLI tool to ingest an official EUR-Lex PDF, DOCX, or TXT regulation file into Supabase.
  * Usage:
@@ -50,7 +88,12 @@ async function main() {
 
   for (let i = 0; i < chunks.length; i++) {
     const c = chunks[i];
-    const articleRef = `${code} ${c.sectionHeading || `p. ${c.pageNumber}`}`;
+    const { articleRef, topic } = extractEurLexMetadata(
+      code,
+      c.sectionHeading,
+      c.content,
+      c.pageNumber
+    );
     const heading = `${filename} — Chunk ${i + 1} (p. ${c.pageNumber})`;
     const embedding = await embedText(
       `${articleRef}\n${c.content}`,
@@ -61,9 +104,9 @@ async function main() {
       {
         regulation_id: reg.id,
         regulation_code: code,
-        article_ref: articleRef.slice(0, 120),
+        article_ref: articleRef,
         heading,
-        topic: "Official Text",
+        topic,
         content: c.content,
         metadata: { source: filename, pageNumber: c.pageNumber },
         embedding: toPgVector(embedding),
