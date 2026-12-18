@@ -66,7 +66,7 @@ export default function DashboardPage() {
   function toggleFramework(fw: FrameworkCode) {
     setFrameworks((prev) => {
       if (prev.includes(fw)) {
-        if (prev.length === 1) return prev; // Keep at least one
+        if (prev.length === 1) return prev;
         return prev.filter((item) => item !== fw);
       }
       return [...prev, fw];
@@ -121,36 +121,40 @@ export default function DashboardPage() {
     (health?.regulationChunksCount ?? 0) > 0;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Navigation */}
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#141413]">
+      {/* Editorial Top Masthead */}
+      <header className="border-b border-[#E4E1D8] bg-[#FFFFFF]/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <Scale className="h-5 w-5" />
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#141413] text-[#F7F6F2]">
+              <Scale className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900">
-                LexGuard
-              </h1>
-              <p className="text-xs text-slate-500">
-                EU GDPR &amp; EU AI Act Compliance RAG
-              </p>
+              <div className="flex items-baseline gap-2.5">
+                <h1 className="font-serif text-xl font-medium tracking-tight text-[#141413]">
+                  LexGuard
+                </h1>
+                <span className="hidden text-[10px] font-mono uppercase tracking-[0.18em] text-[#7A776F] sm:inline">
+                  EU Regulatory Intelligence
+                </span>
+              </div>
             </div>
           </div>
 
           {health && (
             <div
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium ${
                 ready
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-amber-200 bg-amber-50 text-amber-800"
+                  ? "border-[#C9D8CE] bg-[#F1F6F3] text-[#264E3B]"
+                  : "border-[#E3D2B4] bg-[#FAF4E8] text-[#7C5217]"
               }`}
             >
               {ready ? (
                 <>
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Corpus Ready ({health.regulationChunksCount} articles indexed)
+                  <span className="font-mono">
+                    Corpus Ready · {health.regulationChunksCount} articles
+                  </span>
                 </>
               ) : (
                 <>
@@ -163,57 +167,95 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8 space-y-8">
+      <main className="mx-auto max-w-6xl px-6 py-10 space-y-10">
+        {/* Quiet Editorial Hero */}
+        <section className="border-b border-[#E4E1D8] pb-8">
+          <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#7A776F]">
+            EU GDPR · EU AI Act (2024/1689)
+          </p>
+          <h2 className="mt-2 max-w-2xl font-serif text-3xl font-normal tracking-tight text-[#141413] sm:text-4xl">
+            Counsel-grade regulatory auditing and citation-backed legal review.
+          </h2>
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#5E5C56]">
+            Open an isolated client matter workspace to upload privacy notices,
+            DPAs, or AI governance policies, run an automated gap audit, and
+            interrogate statutory obligations with verbatim source inspection.
+          </p>
+        </section>
+
         {/* Setup Checklist Banner (shown until env + schema + seed are complete) */}
         {health && !ready && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+          <div className="rounded-lg border border-[#E3D2B4] bg-[#FAF4E8] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-[#6B4612]">
               <AlertCircle className="h-4 w-4" />
               Complete 3-Step Environment Setup to Activate LexGuard
             </div>
-            <ol className="list-decimal space-y-1.5 pl-5 text-xs text-amber-900/90">
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs text-[#6B4612]/90">
               <li>
                 <strong>Environment variables:</strong> Copy{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5">.env.example</code>{" "}
-                to <code className="rounded bg-amber-100 px-1 py-0.5">.env.local</code>{" "}
-                and set <code className="rounded bg-amber-100 px-1 py-0.5">GEMINI_API_KEY</code>,{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5">NEXT_PUBLIC_SUPABASE_URL</code>,
-                and <code className="rounded bg-amber-100 px-1 py-0.5">SUPABASE_SERVICE_ROLE_KEY</code>.{" "}
-                ({health.geminiConfigured ? "✓ Gemini" : "✗ Gemini"} ·{" "}
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  .env.example
+                </code>{" "}
+                to{" "}
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  .env.local
+                </code>{" "}
+                and set{" "}
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  GEMINI_API_KEY
+                </code>
+                ,{" "}
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  NEXT_PUBLIC_SUPABASE_URL
+                </code>
+                , and{" "}
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  SUPABASE_SERVICE_ROLE_KEY
+                </code>
+                . ({health.geminiConfigured ? "✓ Gemini" : "✗ Gemini"} ·{" "}
                 {health.supabaseConfigured ? "✓ Supabase" : "✗ Supabase"})
               </li>
               <li>
                 <strong>Database schema:</strong> Paste and run{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5">supabase/schema.sql</code>{" "}
-                in your Supabase SQL Editor.{" "}
-                ({health.dbConnected ? "✓ Connected" : `✗ ${health.dbError || "Not connected"}`})
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  supabase/schema.sql
+                </code>{" "}
+                in your Supabase SQL Editor. (
+                {health.dbConnected
+                  ? "✓ Connected"
+                  : `✗ ${health.dbError || "Not connected"}`}
+                )
               </li>
               <li>
                 <strong>Seed regulatory corpus:</strong> Run{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5">npm run seed</code>{" "}
-                to embed and index the EU GDPR &amp; EU AI Act articles.{" "}
-                ({health.regulationChunksCount} chunks indexed)
+                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                  npm run seed
+                </code>{" "}
+                to embed and index the EU GDPR &amp; EU AI Act articles. (
+                {health.regulationChunksCount} chunks indexed)
               </li>
             </ol>
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-8 lg:grid-cols-12">
           {/* Create New Matter Workspace */}
-          <div className="lg:col-span-1">
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="flex items-center gap-2 text-slate-900">
-                <FolderPlus className="h-5 w-5" />
-                <h2 className="text-base font-semibold">New Client Matter</h2>
+          <div className="lg:col-span-4">
+            <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-6">
+              <div className="flex items-center gap-2 text-[#141413]">
+                <FolderPlus className="h-4 w-4 text-[#5E5C56]" />
+                <h3 className="font-serif text-lg font-medium">
+                  New Client Matter
+                </h3>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-[#5E5C56]">
                 Each workspace isolates client policies so documents never cross
                 client boundaries.
               </p>
 
               <form onSubmit={handleCreateWorkspace} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
                     Matter Name
                   </label>
                   <input
@@ -222,12 +264,12 @@ export default function DashboardPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g., Privacy & AI Policy Audit"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
                     Client Organization
                   </label>
                   <input
@@ -236,12 +278,12 @@ export default function DashboardPage() {
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder="e.g., NovaHire SaaS GmbH"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
                     Matter Notes (optional)
                   </label>
                   <input
@@ -249,12 +291,12 @@ export default function DashboardPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Series B diligence / EU launch review"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
                     Regulatory Frameworks
                   </label>
                   <div className="mt-2 flex gap-2">
@@ -265,10 +307,10 @@ export default function DashboardPage() {
                           key={fw}
                           type="button"
                           onClick={() => toggleFramework(fw)}
-                          className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                          className={`flex-1 rounded-md border px-3 py-2 text-xs font-medium transition ${
                             active
-                              ? "border-slate-900 bg-slate-900 text-white"
-                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                              ? "border-[#141413] bg-[#141413] text-[#F7F6F2]"
+                              : "border-[#D8D4CA] bg-[#FAF9F6] text-[#5E5C56] hover:border-[#141413] hover:text-[#141413]"
                           }`}
                         >
                           {fw === "EU_AI_ACT" ? "EU AI Act" : "EU GDPR"}
@@ -279,7 +321,7 @@ export default function DashboardPage() {
                 </div>
 
                 {error && (
-                  <p className="rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">
+                  <p className="rounded-md border border-[#E5C5C5] bg-[#FAF1F1] p-2.5 text-xs text-[#8C2D2D]">
                     {error}
                   </p>
                 )}
@@ -287,14 +329,14 @@ export default function DashboardPage() {
                 <button
                   type="submit"
                   disabled={creating || !health?.dbConnected}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-[#141413] px-4 py-2.5 text-xs font-medium tracking-wide text-[#F7F6F2] transition hover:bg-[#2A2A28] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {creating ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      Create Workspace
-                      <ArrowRight className="h-4 w-4" />
+                      Open New Workspace
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </>
                   )}
                 </button>
@@ -303,25 +345,29 @@ export default function DashboardPage() {
           </div>
 
           {/* Existing Workspaces */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">
-                Active Client Workspaces ({workspaces.length})
-              </h2>
+          <div className="lg:col-span-8 space-y-4">
+            <div className="flex items-baseline justify-between border-b border-[#E4E1D8] pb-2.5">
+              <h3 className="font-serif text-lg font-medium text-[#141413]">
+                Active Client Matters
+              </h3>
+              <span className="font-mono text-xs text-[#7A776F]">
+                {workspaces.length}{" "}
+                {workspaces.length === 1 ? "workspace" : "workspaces"}
+              </span>
             </div>
 
             {loading ? (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-8 text-sm text-slate-500">
+              <div className="flex items-center gap-2 rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-8 text-sm text-[#5E5C56]">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading workspaces...
+                Loading matters...
               </div>
             ) : workspaces.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
-                <Scale className="mx-auto h-10 w-10 text-slate-300" />
-                <h3 className="mt-3 text-sm font-semibold text-slate-900">
+              <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-12 text-center">
+                <Scale className="mx-auto h-9 w-9 text-[#C4C0B6]" />
+                <h4 className="mt-3 font-serif text-base font-medium text-[#141413]">
                   No client matters yet
-                </h3>
-                <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
+                </h4>
+                <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#5E5C56]">
                   Create your first client workspace on the left to upload a
                   privacy or AI policy and run an EU GDPR &amp; AI Act gap audit.
                 </p>
@@ -331,7 +377,7 @@ export default function DashboardPage() {
                 {workspaces.map((ws) => (
                   <div
                     key={ws.id}
-                    className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-400"
+                    className="group flex flex-col justify-between rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-5 transition hover:border-[#141413]"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -339,7 +385,7 @@ export default function DashboardPage() {
                           {ws.frameworks.map((fw) => (
                             <span
                               key={fw}
-                              className="rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                              className="rounded border border-[#E4E1D8] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#5E5C56]"
                             >
                               {fw === "EU_AI_ACT" ? "EU AI Act" : "GDPR"}
                             </span>
@@ -348,7 +394,7 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteWorkspace(ws.id)}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          className="rounded p-1 text-[#9B978E] transition hover:bg-[#FAF1F1] hover:text-[#8C2D2D]"
                           title="Delete workspace"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -357,29 +403,29 @@ export default function DashboardPage() {
 
                       <Link
                         href={`/workspace/${ws.id}`}
-                        className="mt-3 block text-base font-semibold text-slate-900 group-hover:text-indigo-700"
+                        className="mt-3.5 block font-serif text-lg font-medium leading-snug text-[#141413] group-hover:underline group-hover:decoration-[#9B978E] group-hover:underline-offset-4"
                       >
                         {ws.name}
                       </Link>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="mt-0.5 text-xs font-medium text-[#5E5C56]">
                         {ws.client_name}
                       </p>
                       {ws.description && (
-                        <p className="mt-2 line-clamp-2 text-xs text-slate-500">
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#7A776F]">
                           {ws.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                    <div className="mt-5 flex items-center justify-between border-t border-[#EFECE6] pt-3">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#7A776F]">
                         <FileText className="h-3.5 w-3.5" />
                         {ws.document_count ?? 0}{" "}
-                        {ws.document_count === 1 ? "document" : "documents"}
+                        {ws.document_count === 1 ? "doc" : "docs"}
                       </span>
                       <Link
                         href={`/workspace/${ws.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-indigo-700"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#141413] transition group-hover:translate-x-0.5"
                       >
                         Open Workbench
                         <ArrowRight className="h-3.5 w-3.5" />

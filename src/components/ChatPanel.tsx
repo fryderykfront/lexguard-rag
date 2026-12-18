@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, FileText, Loader2, Send, Scale } from "lucide-react";
+import { BookOpen, FileText, Loader2, Scale, Send } from "lucide-react";
 import type { ChatMessage, SourceCitation } from "@/lib/types";
 import type { FrameworkCode } from "@/lib/regulations-seed";
 
@@ -59,20 +59,20 @@ export function ChatPanel({
   }
 
   return (
-    <div className="flex h-[calc(100vh-220px)] min-h-[540px] flex-col rounded-xl border border-slate-200 bg-white">
+    <div className="flex h-[calc(100vh-220px)] min-h-[540px] flex-col rounded-lg border border-[#E4E1D8] bg-[#FFFFFF]">
       {/* Message List */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+      <div className="flex-1 overflow-y-auto p-6 space-y-5">
         {messages.length === 0 ? (
-          <div className="mx-auto max-w-xl py-8 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <Scale className="h-5 w-5" />
+          <div className="mx-auto max-w-xl py-10 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-[#141413] text-[#F7F6F2]">
+              <Scale className="h-4 w-4" />
             </div>
-            <h3 className="mt-3 text-base font-semibold text-slate-900">
+            <h3 className="mt-3.5 font-serif text-xl font-medium text-[#141413]">
               Grounded Legal Q&amp;A
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#5E5C56]">
               Every answer retrieves from both the EU GDPR / AI Act corpus and
-              this workspace&apos;s uploaded client policies, with clickable
+              this matter&apos;s uploaded client policies, with clickable
               verbatim citations.
             </p>
 
@@ -82,7 +82,7 @@ export function ChatPanel({
                   key={q}
                   type="button"
                   onClick={() => submitQuestion(q)}
-                  className="rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-700 transition hover:border-slate-400 hover:bg-white"
+                  className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] px-4 py-2.5 text-xs leading-relaxed text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
                 >
                   {q}
                 </button>
@@ -98,10 +98,10 @@ export function ChatPanel({
               }`}
             >
               <div
-                className={`max-w-3xl rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                className={`max-w-3xl rounded-lg px-4 py-3.5 text-sm leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-slate-50/70 text-slate-800"
+                    ? "bg-[#141413] text-[#F7F6F2]"
+                    : "border border-[#E4E1D8] bg-[#FAF9F6] text-[#141413]"
                 }`}
               >
                 <div className="whitespace-pre-wrap">{msg.content}</div>
@@ -110,8 +110,8 @@ export function ChatPanel({
                 {msg.role === "assistant" &&
                   Array.isArray(msg.citations) &&
                   msg.citations.length > 0 && (
-                    <div className="mt-3 border-t border-slate-200/80 pt-3">
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="mt-3.5 border-t border-[#E4E1D8] pt-3">
+                      <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
                         Inspect Verbatim Sources
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -120,10 +120,10 @@ export function ChatPanel({
                             key={`${msg.id}-${cit.refId}`}
                             type="button"
                             onClick={() => onInspectCitation(cit)}
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+                            className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-medium transition ${
                               cit.kind === "regulation"
-                                ? "border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
-                                : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                                ? "border-[#D8D4CA] bg-[#FFFFFF] text-[#141413] hover:border-[#141413]"
+                                : "border-[#C9D8CE] bg-[#F1F6F3] text-[#264E3B] hover:border-[#264E3B]"
                             }`}
                           >
                             {cit.kind === "regulation" ? (
@@ -131,7 +131,7 @@ export function ChatPanel({
                             ) : (
                               <FileText className="h-3 w-3" />
                             )}
-                            <span className="font-mono font-bold">
+                            <span className="font-mono font-semibold">
                               [{cit.refId}]
                             </span>
                             <span className="max-w-[180px] truncate">
@@ -148,15 +148,15 @@ export function ChatPanel({
         )}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin" />
+          <div className="flex items-center gap-2 font-mono text-xs text-[#7A776F]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Retrieving statutory &amp; client policy clauses...
           </div>
         )}
       </div>
 
       {error && (
-        <div className="mx-5 mb-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="mx-6 mb-2 rounded-md border border-[#E5C5C5] bg-[#FAF1F1] px-3 py-2 text-xs text-[#8C2D2D]">
           {error}
         </div>
       )}
@@ -167,7 +167,7 @@ export function ChatPanel({
           e.preventDefault();
           submitQuestion(question);
         }}
-        className="border-t border-slate-200 p-3"
+        className="border-t border-[#E4E1D8] bg-[#FAF9F6] p-3.5"
       >
         <div className="flex items-center gap-2">
           <input
@@ -175,15 +175,15 @@ export function ChatPanel({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a compliance question grounded in GDPR, EU AI Act, and uploaded client policies..."
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+            className="flex-1 rounded-md border border-[#D8D4CA] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:outline-none"
             disabled={loading}
           />
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#141413] px-4 py-2.5 text-xs font-medium tracking-wide text-[#F7F6F2] transition hover:bg-[#2A2A28] disabled:opacity-45"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-3.5 w-3.5" />
             Ask
           </button>
         </div>

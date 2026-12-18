@@ -61,7 +61,7 @@ export default function WorkspacePage({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center gap-2 bg-slate-50 text-sm text-slate-600">
+      <div className="flex min-h-screen items-center justify-center gap-2 bg-[#F7F6F2] text-sm text-[#5E5C56]">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading legal workbench...
       </div>
@@ -71,62 +71,62 @@ export default function WorkspacePage({
   if (error || !workspace) {
     return (
       <div className="mx-auto max-w-lg px-6 py-20 text-center">
-        <p className="text-sm font-medium text-rose-700">
+        <p className="text-sm font-medium text-[#8C2D2D]">
           {error || "Workspace not found"}
         </p>
         <Link
           href="/"
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:underline"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#141413] hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+          <ArrowLeft className="h-4 w-4" /> Back to Matters
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="no-print border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#141413]">
+      {/* Editorial Workbench Header */}
+      <header className="no-print border-b border-[#E4E1D8] bg-[#FFFFFF]/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-2 text-[#5E5C56] transition hover:border-[#141413] hover:text-[#141413]"
               title="Back to workspaces"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#141413] text-[#F7F6F2]">
               <Scale className="h-4 w-4" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold text-slate-900">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-serif text-lg font-medium tracking-tight text-[#141413]">
                   {workspace.name}
                 </h1>
                 {workspace.frameworks.map((fw) => (
                   <span
                     key={fw}
-                    className="rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                    className="rounded border border-[#E4E1D8] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#5E5C56]"
                   >
                     {fw === "EU_AI_ACT" ? "EU AI Act" : "GDPR"}
                   </span>
                 ))}
               </div>
-              <p className="text-xs text-slate-500">{workspace.client_name}</p>
+              <p className="text-xs text-[#7A776F]">{workspace.client_name}</p>
             </div>
           </div>
 
-          {/* View Switcher */}
-          <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-1">
+          {/* Segmented View Switcher */}
+          <div className="flex rounded-md border border-[#E4E1D8] bg-[#F1EFEA] p-1">
             <button
               type="button"
               onClick={() => setActiveTab("audit")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
                 activeTab === "audit"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#FFFFFF] text-[#141413] shadow-2xs"
+                  : "text-[#5E5C56] hover:text-[#141413]"
               }`}
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
@@ -135,10 +135,10 @@ export default function WorkspacePage({
             <button
               type="button"
               onClick={() => setActiveTab("chat")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
                 activeTab === "chat"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#FFFFFF] text-[#141413] shadow-2xs"
+                  : "text-[#5E5C56] hover:text-[#141413]"
               }`}
             >
               <MessageSquareText className="h-3.5 w-3.5" />
@@ -152,7 +152,7 @@ export default function WorkspacePage({
       <main className="mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-12">
         {/* Left Sidebar: Client Policy Ingestion */}
         <aside className="no-print lg:col-span-3">
-          <div className="sticky top-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="sticky top-6 rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
             <DocumentUploader
               workspaceId={workspace.id}
               documents={documents}

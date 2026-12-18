@@ -14,68 +14,68 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
   const isStatute = citation.kind === "regulation";
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[1px]">
-      <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl border-l border-slate-200">
-        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#141413]/40 backdrop-blur-[1px]">
+      <div className="flex h-full w-full max-w-lg flex-col border-l border-[#E4E1D8] bg-[#FFFFFF] shadow-2xl">
+        <div className="flex items-start justify-between border-b border-[#E4E1D8] bg-[#FAF9F6] px-6 py-4">
           <div className="flex items-center gap-3">
             <span
-              className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+              className={`flex h-9 w-9 items-center justify-center rounded-md border ${
                 isStatute
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "bg-emerald-50 text-emerald-700"
+                  ? "border-[#D8D4CA] bg-[#F1EFEA] text-[#141413]"
+                  : "border-[#C9D8CE] bg-[#F1F6F3] text-[#264E3B]"
               }`}
             >
               {isStatute ? (
-                <BookOpen className="h-5 w-5" />
+                <BookOpen className="h-4 w-4" />
               ) : (
-                <FileText className="h-5 w-5" />
+                <FileText className="h-4 w-4" />
               )}
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-slate-900 px-1.5 py-0.5 text-xs font-mono font-semibold text-white">
+                <span className="rounded bg-[#141413] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#F7F6F2]">
                   {citation.refId}
                 </span>
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
                   {isStatute ? "Statutory Source" : "Client Policy Excerpt"}
                 </span>
               </div>
-              <h3 className="mt-1 text-base font-semibold text-slate-900">
+              <h3 className="mt-1 font-serif text-lg font-medium text-[#141413]">
                 {citation.label}
               </h3>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-md p-1.5 text-[#7A776F] transition hover:bg-[#EFECE6] hover:text-[#141413]"
             aria-label="Close source viewer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
               Section / Heading
             </p>
-            <p className="mt-1 text-sm font-medium text-slate-800">
+            <p className="mt-1 text-sm font-medium text-[#141413]">
               {citation.heading}
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
               Verbatim Indexed Excerpt
             </p>
-            <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap font-serif">
+            <div className="mt-2 rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-4 font-serif text-[15px] leading-relaxed text-[#141413] whitespace-pre-wrap">
               {citation.excerpt}
             </div>
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 px-6 py-3 text-xs text-slate-500">
-          Chunk ID: <span className="font-mono">{citation.chunkId}</span>
+        <div className="border-t border-[#E4E1D8] bg-[#FAF9F6] px-6 py-3 font-mono text-[11px] text-[#7A776F]">
+          Chunk ID: {citation.chunkId}
         </div>
       </div>
     </div>
