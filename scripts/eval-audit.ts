@@ -94,9 +94,9 @@ async function main() {
     );
 
     const expectedNonCompliant = [
-      "eu_ai_prohibited",
+      "ai_prohibited_practices",
       "gdpr_automated_decisions",
-      "gdpr_retention",
+      "gdpr_transparency_retention",
     ];
 
     let passed = true;

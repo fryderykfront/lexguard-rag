@@ -29,9 +29,19 @@ export function getEmbeddingModel(): string {
   return process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001";
 }
 
+function parseRetryDelayMs(msg: string): number | null {
+  const secMatch =
+    msg.match(/retry in (\d+(?:\.\d+)?)s/i) ||
+    msg.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i);
+  if (!secMatch) return null;
+  const seconds = Number(secMatch[1]);
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return Math.min(Math.ceil(seconds * 1000) + 500, 65_000);
+}
+
 /**
  * Retries transient Gemini API errors (429 rate limits, 503/500, network resets)
- * with exponential backoff and jitter.
+ * with exponential backoff, honoring server-provided retryDelay when present.
  */
 export async function withRetry<T>(
   fn: () => Promise<T>,
@@ -61,8 +71,9 @@ export async function withRetry<T>(
         throw err;
       }
 
-      const jitter = Math.floor(Math.random() * 200);
-      const delay = baseDelayMs * 2 ** attempt + jitter;
+      const serverDelayMs = parseRetryDelayMs(msg);
+      const jitter = Math.floor(Math.random() * 250);
+      const delay = serverDelayMs ?? baseDelayMs * 2 ** attempt + jitter;
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
