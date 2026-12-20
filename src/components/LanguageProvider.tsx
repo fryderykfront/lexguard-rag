@@ -68,7 +68,7 @@ export function LanguageSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center rounded-md border border-[#E4E1D8] bg-[#F1EFEA] p-0.5 font-mono text-[11px]"
+      className="inline-flex items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-stone)] p-0.5 font-mono text-[11px]"
       role="group"
       aria-label="Language"
     >
@@ -79,8 +79,8 @@ export function LanguageSwitcher() {
           onClick={() => setLocale(code)}
           className={`rounded px-2 py-1 font-medium uppercase transition ${
             locale === code
-              ? "bg-[#141413] text-[#F7F6F2]"
-              : "text-[#5E5C56] hover:text-[#141413]"
+              ? "bg-[var(--btn-bg)] text-[var(--btn-fg)]"
+              : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           }`}
         >
           {code}

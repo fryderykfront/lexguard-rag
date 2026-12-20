@@ -16,6 +16,7 @@ import {
 import type { Workspace } from "@/lib/types";
 import type { FrameworkCode } from "@/lib/regulations-seed";
 import { LanguageSwitcher, useI18n } from "@/components/LanguageProvider";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface HealthStatus {
   supabaseConfigured: boolean;
@@ -122,33 +123,33 @@ export default function DashboardPage() {
     (health?.regulationChunksCount ?? 0) > 0;
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#141413]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
       {/* Editorial Top Masthead */}
-      <header className="border-b border-[#E4E1D8] bg-[#FFFFFF]/90 backdrop-blur-sm">
+      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#141413] text-[#F7F6F2]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--btn-bg)] text-[var(--btn-fg)]">
               <Scale className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-baseline gap-2.5">
-                <h1 className="font-serif text-xl font-medium tracking-tight text-[#141413]">
+                <h1 className="font-serif text-xl font-medium tracking-tight text-[var(--ink-primary)]">
                   LexGuard
                 </h1>
-                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#7A776F] sm:inline">
+                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink-muted)] sm:inline">
                   {t.brandSubtitle}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {health && (
               <div
                 className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium ${
                   ready
-                    ? "border-[#C9D8CE] bg-[#F1F6F3] text-[#264E3B]"
-                    : "border-[#E3D2B4] bg-[#FAF4E8] text-[#7C5217]"
+                    ? "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
+                    : "border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-text)]"
                 }`}
               >
                 {ready ? (
@@ -168,35 +169,36 @@ export default function DashboardPage() {
               </div>
             )}
             <LanguageSwitcher />
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10 space-y-10">
         {/* Quiet Editorial Hero */}
-        <section className="border-b border-[#E4E1D8] pb-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#7A776F]">
+        <section className="border-b border-[var(--border-hairline)] pb-8">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-muted)]">
             {t.heroEyebrow}
           </p>
-          <h2 className="mt-2 max-w-2xl font-serif text-3xl font-normal tracking-tight text-[#141413] sm:text-4xl">
+          <h2 className="mt-2 max-w-2xl font-serif text-3xl font-normal tracking-tight text-[var(--ink-primary)] sm:text-4xl">
             {t.heroTitle}
           </h2>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#5E5C56]">
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
             {t.heroSubtitle}
           </p>
         </section>
 
         {/* Setup Checklist Banner */}
         {health && !ready && (
-          <div className="rounded-lg border border-[#E3D2B4] bg-[#FAF4E8] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-medium text-[#6B4612]">
+          <div className="rounded-lg border border-[var(--warn-border)] bg-[var(--warn-bg)] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-[var(--warn-text)]">
               <AlertCircle className="h-4 w-4" />
               {t.setupBannerTitle}
             </div>
-            <ol className="list-decimal space-y-1.5 pl-5 text-xs text-[#6B4612]/90">
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs text-[var(--warn-text)] opacity-90">
               <li>
                 <strong>{t.setupStep1Label}</strong>{" "}
-                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                <code className="rounded bg-[var(--warn-code)] px-1 py-0.5 font-mono">
                   .env.local
                 </code>{" "}
                 ({health.geminiConfigured ? "✓ Gemini" : "✗ Gemini"} ·{" "}
@@ -204,7 +206,7 @@ export default function DashboardPage() {
               </li>
               <li>
                 <strong>{t.setupStep2Label}</strong>{" "}
-                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                <code className="rounded bg-[var(--warn-code)] px-1 py-0.5 font-mono">
                   supabase/schema.sql
                 </code>{" "}
                 (
@@ -215,7 +217,7 @@ export default function DashboardPage() {
               </li>
               <li>
                 <strong>{t.setupStep3Label}</strong>{" "}
-                <code className="rounded bg-[#EFE5D1] px-1 py-0.5 font-mono">
+                <code className="rounded bg-[var(--warn-code)] px-1 py-0.5 font-mono">
                   npm run seed
                 </code>{" "}
                 ({health.regulationChunksCount} {t.setupChunksIndexed})
@@ -227,20 +229,20 @@ export default function DashboardPage() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Create New Matter Workspace */}
           <div className="lg:col-span-4">
-            <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-6">
-              <div className="flex items-center gap-2 text-[#141413]">
-                <FolderPlus className="h-4 w-4 text-[#5E5C56]" />
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+              <div className="flex items-center gap-2 text-[var(--ink-primary)]">
+                <FolderPlus className="h-4 w-4 text-[var(--ink-secondary)]" />
                 <h3 className="font-serif text-lg font-medium">
                   {t.newMatterTitle}
                 </h3>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#5E5C56]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 {t.newMatterSubtitle}
               </p>
 
               <form onSubmit={handleCreateWorkspace} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                     {t.matterNameLabel}
                   </label>
                   <input
@@ -249,12 +251,12 @@ export default function DashboardPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t.matterNamePlaceholder}
-                    className="mt-1.5 w-full rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-placeholder)] focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                     {t.clientOrgLabel}
                   </label>
                   <input
@@ -263,12 +265,12 @@ export default function DashboardPage() {
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder={t.clientOrgPlaceholder}
-                    className="mt-1.5 w-full rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-placeholder)] focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                     {t.matterNotesLabel}
                   </label>
                   <input
@@ -276,12 +278,12 @@ export default function DashboardPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={t.matterNotesPlaceholder}
-                    className="mt-1.5 w-full rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-placeholder)] focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[#5E5C56]">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                     {t.frameworksLabel}
                   </label>
                   <div className="mt-2 flex gap-2">
@@ -294,8 +296,8 @@ export default function DashboardPage() {
                           onClick={() => toggleFramework(fw)}
                           className={`flex-1 rounded-md border px-3 py-2 text-xs font-medium transition ${
                             active
-                              ? "border-[#141413] bg-[#141413] text-[#F7F6F2]"
-                              : "border-[#D8D4CA] bg-[#FAF9F6] text-[#5E5C56] hover:border-[#141413] hover:text-[#141413]"
+                              ? "border-[var(--btn-bg)] bg-[var(--btn-bg)] text-[var(--btn-fg)]"
+                              : "border-[var(--border-input)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]"
                           }`}
                         >
                           {fw === "EU_AI_ACT"
@@ -308,7 +310,7 @@ export default function DashboardPage() {
                 </div>
 
                 {error && (
-                  <p className="rounded-md border border-[#E5C5C5] bg-[#FAF1F1] p-2.5 text-xs text-[#8C2D2D]">
+                  <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-2.5 text-xs text-[var(--danger-text)]">
                     {error}
                   </p>
                 )}
@@ -316,7 +318,7 @@ export default function DashboardPage() {
                 <button
                   type="submit"
                   disabled={creating || !health?.dbConnected}
-                  className="flex w-full items-center justify-center gap-2 rounded-md bg-[#141413] px-4 py-2.5 text-xs font-medium tracking-wide text-[#F7F6F2] transition hover:bg-[#2A2A28] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--btn-bg)] px-4 py-2.5 text-xs font-medium tracking-wide text-[var(--btn-fg)] transition hover:bg-[var(--btn-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {creating ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -333,11 +335,11 @@ export default function DashboardPage() {
 
           {/* Existing Workspaces */}
           <div className="lg:col-span-8 space-y-4">
-            <div className="flex items-baseline justify-between border-b border-[#E4E1D8] pb-2.5">
-              <h3 className="font-serif text-lg font-medium text-[#141413]">
+            <div className="flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-2.5">
+              <h3 className="font-serif text-lg font-medium text-[var(--ink-primary)]">
                 {t.activeMattersTitle}
               </h3>
-              <span className="font-mono text-xs text-[#7A776F]">
+              <span className="font-mono text-xs text-[var(--ink-muted)]">
                 {workspaces.length}{" "}
                 {workspaces.length === 1
                   ? t.workspaceSingular
@@ -346,17 +348,17 @@ export default function DashboardPage() {
             </div>
 
             {loading ? (
-              <div className="flex items-center gap-2 rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-8 text-sm text-[#5E5C56]">
+              <div className="flex items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-sm text-[var(--ink-secondary)]">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t.loadingMatters}
               </div>
             ) : workspaces.length === 0 ? (
-              <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-12 text-center">
-                <Scale className="mx-auto h-9 w-9 text-[#C4C0B6]" />
-                <h4 className="mt-3 font-serif text-base font-medium text-[#141413]">
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-12 text-center">
+                <Scale className="mx-auto h-9 w-9 text-[var(--ink-icon-empty)]" />
+                <h4 className="mt-3 font-serif text-base font-medium text-[var(--ink-primary)]">
                   {t.noMattersTitle}
                 </h4>
-                <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#5E5C56]">
+                <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {t.noMattersSubtitle}
                 </p>
               </div>
@@ -365,7 +367,7 @@ export default function DashboardPage() {
                 {workspaces.map((ws) => (
                   <div
                     key={ws.id}
-                    className="group flex flex-col justify-between rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-5 transition hover:border-[#141413]"
+                    className="group flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--ink-primary)]"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -373,7 +375,7 @@ export default function DashboardPage() {
                           {ws.frameworks.map((fw) => (
                             <span
                               key={fw}
-                              className="rounded border border-[#E4E1D8] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#5E5C56]"
+                              className="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]"
                             >
                               {fw === "EU_AI_ACT"
                                 ? t.frameworkAiAct
@@ -384,7 +386,7 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteWorkspace(ws.id)}
-                          className="rounded p-1 text-[#9B978E] transition hover:bg-[#FAF1F1] hover:text-[#8C2D2D]"
+                          className="rounded p-1 text-[var(--ink-placeholder)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]"
                           title={t.deleteWorkspaceTitle}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -393,29 +395,29 @@ export default function DashboardPage() {
 
                       <Link
                         href={`/workspace/${ws.id}`}
-                        className="mt-3.5 block font-serif text-lg font-medium leading-snug text-[#141413] group-hover:underline group-hover:decoration-[#9B978E] group-hover:underline-offset-4"
+                        className="mt-3.5 block font-serif text-lg font-medium leading-snug text-[var(--ink-primary)] group-hover:underline group-hover:decoration-[var(--ink-muted)] group-hover:underline-offset-4"
                       >
                         {ws.name}
                       </Link>
-                      <p className="mt-0.5 text-xs font-medium text-[#5E5C56]">
+                      <p className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">
                         {ws.client_name}
                       </p>
                       {ws.description && (
-                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#7A776F]">
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--ink-muted)]">
                           {ws.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#EFECE6] pt-3">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#7A776F]">
+                    <div className="mt-5 flex items-center justify-between border-t border-[var(--border-soft)] pt-3">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
                         <FileText className="h-3.5 w-3.5" />
                         {ws.document_count ?? 0}{" "}
                         {ws.document_count === 1 ? t.docSingular : t.docPlural}
                       </span>
                       <Link
                         href={`/workspace/${ws.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#141413] transition group-hover:translate-x-0.5"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-primary)] transition group-hover:translate-x-0.5"
                       >
                         {t.openWorkbench}
                         <ArrowRight className="h-3.5 w-3.5" />

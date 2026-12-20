@@ -102,8 +102,8 @@ export function DocumentUploader({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between border-b border-[#EFECE6] pb-2.5">
-        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#5E5C56]">
+      <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-2.5">
+        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
           {t.matterDocuments} ({documents.length})
         </h2>
       </div>
@@ -111,7 +111,7 @@ export function DocumentUploader({
       {/* Drop / Click Zone */}
       <div
         onClick={() => !uploading && fileInputRef.current?.click()}
-        className="group cursor-pointer rounded-md border border-dashed border-[#CFCAC0] bg-[#FAF9F6] p-4 text-center transition hover:border-[#141413] hover:bg-[#FFFFFF]"
+        className="group cursor-pointer rounded-md border border-dashed border-[var(--border-dashed)] bg-[var(--bg-subtle)] p-4 text-center transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
       >
         <input
           ref={fileInputRef}
@@ -125,18 +125,18 @@ export function DocumentUploader({
         />
         {uploading ? (
           <div className="flex flex-col items-center gap-2 py-2">
-            <Loader2 className="h-5 w-5 animate-spin text-[#141413]" />
-            <p className="text-xs font-medium text-[#141413]">
+            <Loader2 className="h-5 w-5 animate-spin text-[var(--ink-primary)]" />
+            <p className="text-xs font-medium text-[var(--ink-primary)]">
               {t.parsingEmbedding}
             </p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5 py-1">
-            <UploadCloud className="h-5 w-5 text-[#7A776F] transition group-hover:text-[#141413]" />
-            <p className="text-xs font-medium text-[#141413]">
+            <UploadCloud className="h-5 w-5 text-[var(--ink-muted)] transition group-hover:text-[var(--ink-primary)]" />
+            <p className="text-xs font-medium text-[var(--ink-primary)]">
               {t.uploadClientPolicy}
             </p>
-            <p className="font-mono text-[10px] text-[#7A776F]">
+            <p className="font-mono text-[10px] text-[var(--ink-muted)]">
               {t.uploadFormats}
             </p>
           </div>
@@ -148,18 +148,18 @@ export function DocumentUploader({
         type="button"
         onClick={handleLoadSample}
         disabled={loadingSample || uploading}
-        className="flex w-full items-center justify-center gap-2 rounded-md border border-[#D8D4CA] bg-[#F1EFEA] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#E9E6DF] disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-md border border-[var(--border-input)] bg-[var(--bg-stone)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-stone-hover)] disabled:opacity-50"
       >
         {loadingSample ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <Sparkles className="h-3.5 w-3.5 text-[#7C5217]" />
+          <Sparkles className="h-3.5 w-3.5 text-[var(--warn-text)]" />
         )}
         {t.loadSamplePolicy}
       </button>
 
       {error && (
-        <div className="rounded-md border border-[#E5C5C5] bg-[#FAF1F1] p-3 text-xs text-[#8C2D2D]">
+        <div className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger-text)]">
           {error}
         </div>
       )}
@@ -167,22 +167,22 @@ export function DocumentUploader({
       {/* Document List */}
       <div className="space-y-2">
         {documents.length === 0 ? (
-          <p className="rounded-md border border-[#EFECE6] bg-[#FAF9F6] p-3 text-xs leading-relaxed text-[#7A776F]">
+          <p className="rounded-md border border-[var(--border-soft)] bg-[var(--bg-subtle)] p-3 text-xs leading-relaxed text-[var(--ink-muted)]">
             {t.noDocsYet}
           </p>
         ) : (
           documents.map((doc) => (
             <div
               key={doc.id}
-              className="flex items-start justify-between gap-2 rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-3"
+              className="flex items-start justify-between gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3"
             >
               <div className="flex min-w-0 items-start gap-2.5">
-                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#5E5C56]" />
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-secondary)]" />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-[#141413]">
+                  <p className="truncate text-xs font-medium text-[var(--ink-primary)]">
                     {doc.filename}
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] text-[#7A776F]">
+                  <p className="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
                     {doc.page_count}{" "}
                     {doc.page_count === 1 ? t.pageSingular : t.pagePlural} ·{" "}
                     {doc.chunk_count} {t.chunksUnit}
@@ -193,7 +193,7 @@ export function DocumentUploader({
                 type="button"
                 onClick={() => handleDelete(doc.id)}
                 disabled={deletingId === doc.id}
-                className="rounded p-1 text-[#9B978E] transition hover:bg-[#FAF1F1] hover:text-[#8C2D2D] disabled:opacity-40"
+                className="rounded p-1 text-[var(--ink-placeholder)] transition hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] disabled:opacity-40"
                 title={t.removeDocTitle}
               >
                 {deletingId === doc.id ? (

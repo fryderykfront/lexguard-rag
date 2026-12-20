@@ -33,19 +33,22 @@ const STATUS_STYLES: Record<
   { badge: string; icon: typeof CheckCircle2 }
 > = {
   Compliant: {
-    badge: "bg-[#F1F6F3] text-[#264E3B] border-[#C9D8CE]",
+    badge: "bg-[var(--ok-bg)] text-[var(--ok-text)] border-[var(--ok-border)]",
     icon: CheckCircle2,
   },
   Partial: {
-    badge: "bg-[#FAF4E8] text-[#7C5217] border-[#E3D2B4]",
+    badge:
+      "bg-[var(--warn-bg)] text-[var(--warn-text)] border-[var(--warn-border)]",
     icon: AlertTriangle,
   },
   Missing: {
-    badge: "bg-[#F1EFEA] text-[#5E5C56] border-[#D8D4CA]",
+    badge:
+      "bg-[var(--bg-stone)] text-[var(--ink-secondary)] border-[var(--border-input)]",
     icon: FileWarning,
   },
   Conflict: {
-    badge: "bg-[#FAF1F1] text-[#8C2D2D] border-[#E5C5C5]",
+    badge:
+      "bg-[var(--danger-bg)] text-[var(--danger-text)] border-[var(--danger-border)]",
     icon: ShieldAlert,
   },
 };
@@ -257,12 +260,12 @@ export function AuditReport({
   return (
     <div className="space-y-6">
       {/* Header / Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
         <div>
-          <h2 className="font-serif text-xl font-medium text-[#141413]">
+          <h2 className="font-serif text-xl font-medium text-[var(--ink-primary)]">
             {t.auditTitle}
           </h2>
-          <p className="mt-0.5 text-xs text-[#5E5C56]">
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
             {t.auditSubtitlePrefix}{" "}
             {frameworks
               .map((fw) =>
@@ -279,7 +282,7 @@ export function AuditReport({
               <button
                 type="button"
                 onClick={exportCsv}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
               >
                 <Download className="h-3.5 w-3.5" />
                 {t.exportCsv}
@@ -287,7 +290,7 @@ export function AuditReport({
               <button
                 type="button"
                 onClick={exportMarkdown}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
               >
                 <Download className="h-3.5 w-3.5" />
                 {t.exportMarkdown}
@@ -295,7 +298,7 @@ export function AuditReport({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-input)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
               >
                 <Printer className="h-3.5 w-3.5" />
                 {t.printPdf}
@@ -307,7 +310,7 @@ export function AuditReport({
             type="button"
             onClick={handleRunAudit}
             disabled={running || !hasDocuments}
-            className="inline-flex items-center gap-2 rounded-md bg-[#141413] px-4 py-2 text-xs font-medium tracking-wide text-[#F7F6F2] transition hover:bg-[#2A2A28] disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex items-center gap-2 rounded-md bg-[var(--btn-bg)] px-4 py-2 text-xs font-medium tracking-wide text-[var(--btn-fg)] transition hover:bg-[var(--btn-hover)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {running ? (
               <>
@@ -327,18 +330,18 @@ export function AuditReport({
       </div>
 
       {error && (
-        <div className="rounded-lg border border-[#E5C5C5] bg-[#FAF1F1] p-4 text-sm text-[#8C2D2D]">
+        <div className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-text)]">
           {error}
         </div>
       )}
 
       {!auditRun ? (
-        <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-12 text-center">
-          <ShieldAlert className="mx-auto h-9 w-9 text-[#C4C0B6]" />
-          <h3 className="mt-3 font-serif text-lg font-medium text-[#141413]">
+        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-12 text-center">
+          <ShieldAlert className="mx-auto h-9 w-9 text-[var(--ink-icon-empty)]" />
+          <h3 className="mt-3 font-serif text-lg font-medium text-[var(--ink-primary)]">
             {t.noAuditTitle}
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#5E5C56]">
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--ink-secondary)]">
             {hasDocuments ? t.noAuditHasDocs : t.noAuditNoDocs}
           </p>
         </div>
@@ -346,43 +349,43 @@ export function AuditReport({
         <>
           {/* Summary KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 {t.kpiCompliant}
               </p>
-              <p className="mt-1.5 font-serif text-3xl font-medium text-[#264E3B]">
+              <p className="mt-1.5 font-serif text-3xl font-medium text-[var(--ok-text)]">
                 {auditRun.summary.compliant}
               </p>
             </div>
-            <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 {t.kpiPartial}
               </p>
-              <p className="mt-1.5 font-serif text-3xl font-medium text-[#7C5217]">
+              <p className="mt-1.5 font-serif text-3xl font-medium text-[var(--warn-text)]">
                 {auditRun.summary.partial}
               </p>
             </div>
-            <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 {t.kpiMissing}
               </p>
-              <p className="mt-1.5 font-serif text-3xl font-medium text-[#5E5C56]">
+              <p className="mt-1.5 font-serif text-3xl font-medium text-[var(--ink-secondary)]">
                 {auditRun.summary.missing}
               </p>
             </div>
-            <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 {t.kpiConflicts}
               </p>
-              <p className="mt-1.5 font-serif text-3xl font-medium text-[#8C2D2D]">
+              <p className="mt-1.5 font-serif text-3xl font-medium text-[var(--danger-text)]">
                 {auditRun.summary.conflict}
               </p>
             </div>
-            <div className="rounded-lg border border-[#E5C5C5] bg-[#FAF1F1] p-4">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#8C2D2D]">
+            <div className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--danger-text)]">
                 {t.kpiHighRisk}
               </p>
-              <p className="mt-1.5 font-serif text-3xl font-medium text-[#8C2D2D]">
+              <p className="mt-1.5 font-serif text-3xl font-medium text-[var(--danger-text)]">
                 {auditRun.summary.highRisk}
               </p>
             </div>
@@ -399,8 +402,8 @@ export function AuditReport({
                     onClick={() => setStatusFilter(st)}
                     className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                       statusFilter === st
-                        ? "bg-[#141413] text-[#F7F6F2]"
-                        : "border border-[#E4E1D8] bg-[#FFFFFF] text-[#5E5C56] hover:border-[#141413] hover:text-[#141413]"
+                        ? "bg-[var(--btn-bg)] text-[var(--btn-fg)]"
+                        : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
                     {st === "ALL"
@@ -419,8 +422,8 @@ export function AuditReport({
                   onClick={() => setFrameworkFilter(fw)}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                     frameworkFilter === fw
-                      ? "bg-[#141413] text-[#F7F6F2]"
-                      : "border border-[#E4E1D8] bg-[#FFFFFF] text-[#5E5C56] hover:border-[#141413] hover:text-[#141413]"
+                      ? "bg-[var(--btn-bg)] text-[var(--btn-fg)]"
+                      : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {fw === "ALL"
@@ -441,12 +444,12 @@ export function AuditReport({
               return (
                 <div
                   key={finding.id}
-                  className="space-y-4 rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-6"
+                  className="space-y-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded border border-[#E4E1D8] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[11px] font-medium text-[#141413]">
+                        <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-primary)]">
                           {finding.article_ref}
                         </span>
                         <span
@@ -458,46 +461,46 @@ export function AuditReport({
                         <span
                           className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider ${
                             finding.severity === "High"
-                              ? "border-[#E5C5C5] bg-[#FAF1F1] text-[#8C2D2D]"
+                              ? "border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]"
                               : finding.severity === "Medium"
-                              ? "border-[#E3D2B4] bg-[#FAF4E8] text-[#7C5217]"
-                              : "border-[#E4E1D8] bg-[#F1EFEA] text-[#5E5C56]"
+                              ? "border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-text)]"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-stone)] text-[var(--ink-secondary)]"
                           }`}
                         >
                           {formatSeverityLabel(finding.severity, locale)}
                         </span>
                       </div>
-                      <h3 className="mt-2.5 font-serif text-lg font-medium text-[#141413]">
+                      <h3 className="mt-2.5 font-serif text-lg font-medium text-[var(--ink-primary)]">
                         {finding.requirement_title}
                       </h3>
                     </div>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-[#3A3935]">
+                  <p className="text-sm leading-relaxed text-[var(--ink-body)]">
                     {finding.analysis}
                   </p>
 
                   {/* Side-by-side citations */}
                   <div className="grid gap-3 md:grid-cols-2">
-                    <div className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-4">
-                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#5E5C56]">
+                    <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                         {t.statutoryAuthority} ({finding.article_ref})
                       </p>
-                      <p className="mt-2 font-serif text-[13px] leading-relaxed text-[#141413]">
+                      <p className="mt-2 font-serif text-[13px] leading-relaxed text-[var(--ink-primary)]">
                         &ldquo;{finding.statute_quote}&rdquo;
                       </p>
                     </div>
 
-                    <div className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-4">
-                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#5E5C56]">
+                    <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                         {t.clientPolicyLabel} (
                         {finding.client_source || t.notAddressed})
                       </p>
-                      <p className="mt-2 font-serif text-[13px] leading-relaxed text-[#141413]">
+                      <p className="mt-2 font-serif text-[13px] leading-relaxed text-[var(--ink-primary)]">
                         {finding.client_quote ? (
                           <>&ldquo;{finding.client_quote}&rdquo;</>
                         ) : (
-                          <span className="italic text-[#9B978E]">
+                          <span className="italic text-[var(--ink-placeholder)]">
                             {t.noMatchingClause}
                           </span>
                         )}
@@ -506,15 +509,15 @@ export function AuditReport({
                   </div>
 
                   {/* Remediation */}
-                  <div className="rounded-md border border-[#C9D8CE] bg-[#F1F6F3]/70 p-4">
+                  <div className="rounded-md border border-[var(--ok-border)] bg-[var(--ok-bg-soft)] p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#264E3B]">
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ok-text)]">
                         {t.remediationHeader}
                       </p>
                       <button
                         type="button"
                         onClick={() => handleCopyRemediation(finding)}
-                        className="no-print inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#264E3B] transition hover:bg-[#E1ECE5]"
+                        className="no-print inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[var(--ok-text)] transition hover:bg-[var(--ok-hover)]"
                       >
                         {copiedId === finding.id ? (
                           <>
@@ -527,7 +530,7 @@ export function AuditReport({
                         )}
                       </button>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#141413]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-primary)]">
                       {finding.remediation}
                     </p>
                   </div>

@@ -10,13 +10,90 @@
 }
 
 :root {
-  --background: #f7f6f2;
-  --foreground: #141413;
+  --bg-canvas: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.9);
+  --bg-subtle: #faf9f6;
+  --bg-stone: #f1efea;
+  --bg-stone-hover: #e9e6df;
+
+  --border-hairline: #e4e1d8;
+  --border-soft: #efece6;
+  --border-input: #d8d4ca;
+  --border-dashed: #cfcac0;
+
+  --ink-primary: #141413;
+  --ink-body: #3a3935;
+  --ink-secondary: #5e5c56;
+  --ink-muted: #7a776f;
+  --ink-placeholder: #9b978e;
+  --ink-icon-empty: #c4c0b6;
+
+  --btn-bg: #141413;
+  --btn-fg: #f7f6f2;
+  --btn-hover: #2a2a28;
+
+  /* Status accents */
+  --ok-bg: #f1f6f3;
+  --ok-bg-soft: rgba(241, 246, 243, 0.7);
+  --ok-border: #c9d8ce;
+  --ok-text: #264e3b;
+  --ok-hover: #e1ece5;
+
+  --warn-bg: #faf4e8;
+  --warn-border: #e3d2b4;
+  --warn-text: #7c5217;
+  --warn-code: #efe5d1;
+
+  --danger-bg: #faf1f1;
+  --danger-border: #e5c5c5;
+  --danger-text: #8c2d2d;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #111110;
+  --bg-surface: #191917;
+  --bg-header: rgba(25, 25, 23, 0.9);
+  --bg-subtle: #201f1d;
+  --bg-stone: #272623;
+  --bg-stone-hover: #32312d;
+
+  --border-hairline: #2e2d29;
+  --border-soft: #262522;
+  --border-input: #3c3a34;
+  --border-dashed: #4a4740;
+
+  --ink-primary: #f4f2ec;
+  --ink-body: #d7d4cb;
+  --ink-secondary: #b3afa4;
+  --ink-muted: #8a867c;
+  --ink-placeholder: #6e6a61;
+  --ink-icon-empty: #4a4740;
+
+  --btn-bg: #f4f2ec;
+  --btn-fg: #141413;
+  --btn-hover: #e2dfd6;
+
+  /* Status accents (dark) */
+  --ok-bg: #16261e;
+  --ok-bg-soft: rgba(22, 38, 30, 0.75);
+  --ok-border: #2a4738;
+  --ok-text: #7ec49c;
+  --ok-hover: #1f362a;
+
+  --warn-bg: #292014;
+  --warn-border: #4d3b21;
+  --warn-text: #e3b366;
+  --warn-code: #382b18;
+
+  --danger-bg: #2a1717;
+  --danger-border: #522929;
+  --danger-text: #e88a8a;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -27,5 +104,6 @@ body {
   }
   body {
     background: #ffffff !important;
+    color: #141413 !important;
   }
 }
