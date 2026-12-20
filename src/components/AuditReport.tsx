@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import type { AuditFinding, AuditRun, AuditStatus } from "@/lib/types";
 import type { FrameworkCode } from "@/lib/regulations-seed";
+import { formatSeverityLabel, formatStatusLabel } from "@/lib/i18n";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface AuditReportProps {
   workspaceId: string;
@@ -57,6 +59,7 @@ export function AuditReport({
   auditRun,
   onAuditComplete,
 }: AuditReportProps) {
+  const { locale, t } = useI18n();
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{
     completed: number;
@@ -80,7 +83,7 @@ export function AuditReport({
           "Content-Type": "application/json",
           Accept: "text/event-stream",
         },
-        body: JSON.stringify({ frameworks }),
+        body: JSON.stringify({ frameworks, locale }),
       });
 
       const contentType = res.headers.get("content-type") || "";
@@ -257,11 +260,16 @@ export function AuditReport({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-5">
         <div>
           <h2 className="font-serif text-xl font-medium text-[#141413]">
-            Automated Compliance Gap Audit
+            {t.auditTitle}
           </h2>
           <p className="mt-0.5 text-xs text-[#5E5C56]">
-            Cross-references uploaded client policies against pre-indexed{" "}
-            {frameworks.join(" & ")} obligations with verbatim citations.
+            {t.auditSubtitlePrefix}{" "}
+            {frameworks
+              .map((fw) =>
+                fw === "EU_AI_ACT" ? t.frameworkAiAct : t.frameworkGdprShort
+              )
+              .join(" & ")}{" "}
+            {t.auditSubtitleSuffix}
           </p>
         </div>
 
@@ -274,7 +282,7 @@ export function AuditReport({
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
               >
                 <Download className="h-3.5 w-3.5" />
-                CSV
+                {t.exportCsv}
               </button>
               <button
                 type="button"
@@ -282,7 +290,7 @@ export function AuditReport({
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
               >
                 <Download className="h-3.5 w-3.5" />
-                Markdown
+                {t.exportMarkdown}
               </button>
               <button
                 type="button"
@@ -290,7 +298,7 @@ export function AuditReport({
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D4CA] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition hover:border-[#141413] hover:bg-[#FFFFFF]"
               >
                 <Printer className="h-3.5 w-3.5" />
-                Print / PDF
+                {t.printPdf}
               </button>
             </>
           )}
@@ -305,13 +313,13 @@ export function AuditReport({
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 {progress
-                  ? `Running Audit (${progress.completed}/${progress.total})...`
-                  : "Running Audit..."}
+                  ? `${t.runningAuditProgress} (${progress.completed}/${progress.total})...`
+                  : t.runningAudit}
               </>
             ) : (
               <>
                 <Play className="h-3.5 w-3.5" />
-                {auditRun ? "Re-Run Audit" : "Run Compliance Audit"}
+                {auditRun ? t.rerunAudit : t.runAudit}
               </>
             )}
           </button>
@@ -328,12 +336,10 @@ export function AuditReport({
         <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-12 text-center">
           <ShieldAlert className="mx-auto h-9 w-9 text-[#C4C0B6]" />
           <h3 className="mt-3 font-serif text-lg font-medium text-[#141413]">
-            No compliance audit run yet
+            {t.noAuditTitle}
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#5E5C56]">
-            {hasDocuments
-              ? "Click 'Run Compliance Audit' above to evaluate your uploaded client policies against GDPR and EU AI Act obligations."
-              : "Upload a client policy (or click 'Load Sample Policy' in the sidebar) to run your first automated gap analysis."}
+            {hasDocuments ? t.noAuditHasDocs : t.noAuditNoDocs}
           </p>
         </div>
       ) : (
@@ -342,7 +348,7 @@ export function AuditReport({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-                Compliant
+                {t.kpiCompliant}
               </p>
               <p className="mt-1.5 font-serif text-3xl font-medium text-[#264E3B]">
                 {auditRun.summary.compliant}
@@ -350,7 +356,7 @@ export function AuditReport({
             </div>
             <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-                Partial
+                {t.kpiPartial}
               </p>
               <p className="mt-1.5 font-serif text-3xl font-medium text-[#7C5217]">
                 {auditRun.summary.partial}
@@ -358,7 +364,7 @@ export function AuditReport({
             </div>
             <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-                Missing
+                {t.kpiMissing}
               </p>
               <p className="mt-1.5 font-serif text-3xl font-medium text-[#5E5C56]">
                 {auditRun.summary.missing}
@@ -366,7 +372,7 @@ export function AuditReport({
             </div>
             <div className="rounded-lg border border-[#E4E1D8] bg-[#FFFFFF] p-4">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-                Conflicts
+                {t.kpiConflicts}
               </p>
               <p className="mt-1.5 font-serif text-3xl font-medium text-[#8C2D2D]">
                 {auditRun.summary.conflict}
@@ -374,7 +380,7 @@ export function AuditReport({
             </div>
             <div className="rounded-lg border border-[#E5C5C5] bg-[#FAF1F1] p-4">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#8C2D2D]">
-                High Risk
+                {t.kpiHighRisk}
               </p>
               <p className="mt-1.5 font-serif text-3xl font-medium text-[#8C2D2D]">
                 {auditRun.summary.highRisk}
@@ -397,7 +403,9 @@ export function AuditReport({
                         : "border border-[#E4E1D8] bg-[#FFFFFF] text-[#5E5C56] hover:border-[#141413] hover:text-[#141413]"
                     }`}
                   >
-                    {st === "ALL" ? "All Statuses" : st}
+                    {st === "ALL"
+                      ? t.allStatuses
+                      : formatStatusLabel(st, locale)}
                   </button>
                 )
               )}
@@ -416,10 +424,10 @@ export function AuditReport({
                   }`}
                 >
                   {fw === "ALL"
-                    ? "All Frameworks"
+                    ? t.allFrameworks
                     : fw === "EU_AI_ACT"
-                    ? "EU AI Act"
-                    : "GDPR"}
+                    ? t.frameworkAiAct
+                    : t.frameworkGdprShort}
                 </button>
               ))}
             </div>
@@ -445,7 +453,7 @@ export function AuditReport({
                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${style.badge}`}
                         >
                           <StatusIcon className="h-3.5 w-3.5" />
-                          {finding.status}
+                          {formatStatusLabel(finding.status, locale)}
                         </span>
                         <span
                           className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider ${
@@ -456,7 +464,7 @@ export function AuditReport({
                               : "border-[#E4E1D8] bg-[#F1EFEA] text-[#5E5C56]"
                           }`}
                         >
-                          {finding.severity} Risk
+                          {formatSeverityLabel(finding.severity, locale)}
                         </span>
                       </div>
                       <h3 className="mt-2.5 font-serif text-lg font-medium text-[#141413]">
@@ -473,7 +481,7 @@ export function AuditReport({
                   <div className="grid gap-3 md:grid-cols-2">
                     <div className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-4">
                       <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#5E5C56]">
-                        Statutory Authority ({finding.article_ref})
+                        {t.statutoryAuthority} ({finding.article_ref})
                       </p>
                       <p className="mt-2 font-serif text-[13px] leading-relaxed text-[#141413]">
                         &ldquo;{finding.statute_quote}&rdquo;
@@ -482,14 +490,15 @@ export function AuditReport({
 
                     <div className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-4">
                       <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#5E5C56]">
-                        Client Policy ({finding.client_source || "Not addressed"})
+                        {t.clientPolicyLabel} (
+                        {finding.client_source || t.notAddressed})
                       </p>
                       <p className="mt-2 font-serif text-[13px] leading-relaxed text-[#141413]">
                         {finding.client_quote ? (
                           <>&ldquo;{finding.client_quote}&rdquo;</>
                         ) : (
                           <span className="italic text-[#9B978E]">
-                            No matching clause found in uploaded client documents.
+                            {t.noMatchingClause}
                           </span>
                         )}
                       </p>
@@ -500,7 +509,7 @@ export function AuditReport({
                   <div className="rounded-md border border-[#C9D8CE] bg-[#F1F6F3]/70 p-4">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#264E3B]">
-                        Recommended Remediation / Redline Guidance
+                        {t.remediationHeader}
                       </p>
                       <button
                         type="button"
@@ -509,11 +518,11 @@ export function AuditReport({
                       >
                         {copiedId === finding.id ? (
                           <>
-                            <Check className="h-3 w-3" /> Copied
+                            <Check className="h-3 w-3" /> {t.copied}
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3 w-3" /> Copy
+                            <Copy className="h-3 w-3" /> {t.copy}
                           </>
                         )}
                       </button>

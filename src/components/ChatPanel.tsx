@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BookOpen, FileText, Loader2, Scale, Send } from "lucide-react";
 import type { ChatMessage, SourceCitation } from "@/lib/types";
 import type { FrameworkCode } from "@/lib/regulations-seed";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface ChatPanelProps {
   workspaceId: string;
@@ -13,13 +14,6 @@ interface ChatPanelProps {
   onInspectCitation: (citation: SourceCitation) => void;
 }
 
-const STARTER_QUESTIONS = [
-  "Does this client policy violate any prohibited practices under EU AI Act Art. 5?",
-  "Evaluate the automated candidate screening clause under GDPR Art. 22 and AI Act Art. 14.",
-  "What is missing from the international data transfers and retention sections under GDPR?",
-  "Draft a compliant GDPR Art. 13 & AI Act Art. 50 transparency disclosure for this client.",
-];
-
 export function ChatPanel({
   workspaceId,
   frameworks,
@@ -27,6 +21,7 @@ export function ChatPanel({
   onMessagesAdded,
   onInspectCitation,
 }: ChatPanelProps) {
+  const { locale, t } = useI18n();
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +38,7 @@ export function ChatPanel({
       const res = await fetch(`/api/workspaces/${workspaceId}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, frameworks }),
+        body: JSON.stringify({ question: trimmed, frameworks, locale }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -68,16 +63,14 @@ export function ChatPanel({
               <Scale className="h-4 w-4" />
             </div>
             <h3 className="mt-3.5 font-serif text-xl font-medium text-[#141413]">
-              Grounded Legal Q&amp;A
+              {t.chatTitle}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#5E5C56]">
-              Every answer retrieves from both the EU GDPR / AI Act corpus and
-              this matter&apos;s uploaded client policies, with clickable
-              verbatim citations.
+              {t.chatSubtitle}
             </p>
 
             <div className="mt-6 grid gap-2 text-left">
-              {STARTER_QUESTIONS.map((q) => (
+              {t.starterQuestions.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -112,7 +105,7 @@ export function ChatPanel({
                   msg.citations.length > 0 && (
                     <div className="mt-3.5 border-t border-[#E4E1D8] pt-3">
                       <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-                        Inspect Verbatim Sources
+                        {t.inspectSources}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {msg.citations.map((cit) => (
@@ -150,7 +143,7 @@ export function ChatPanel({
         {loading && (
           <div className="flex items-center gap-2 font-mono text-xs text-[#7A776F]">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            Retrieving statutory &amp; client policy clauses...
+            {t.retrievingClauses}
           </div>
         )}
       </div>
@@ -174,7 +167,7 @@ export function ChatPanel({
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask a compliance question grounded in GDPR, EU AI Act, and uploaded client policies..."
+            placeholder={t.chatPlaceholder}
             className="flex-1 rounded-md border border-[#D8D4CA] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#9B978E] focus:border-[#141413] focus:outline-none"
             disabled={loading}
           />
@@ -184,7 +177,7 @@ export function ChatPanel({
             className="inline-flex items-center gap-1.5 rounded-md bg-[#141413] px-4 py-2.5 text-xs font-medium tracking-wide text-[#F7F6F2] transition hover:bg-[#2A2A28] disabled:opacity-45"
           >
             <Send className="h-3.5 w-3.5" />
-            Ask
+            {t.askBtn}
           </button>
         </div>
       </form>

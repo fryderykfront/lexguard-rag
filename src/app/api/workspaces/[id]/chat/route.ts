@@ -8,6 +8,7 @@ export const maxDuration = 60;
 const chatRequestSchema = z.object({
   question: z.string().min(2).max(2000),
   frameworks: z.array(z.enum(["GDPR", "EU_AI_ACT"])).min(1).optional(),
+  locale: z.enum(["en", "pl"]).optional().default("en"),
 });
 
 export async function POST(
@@ -69,6 +70,7 @@ export async function POST(
       workspaceId,
       question: parsed.data.question,
       frameworks,
+      locale: parsed.data.locale,
       history: (historyRows ?? []).slice().reverse() as Array<{
         role: "user" | "assistant";
         content: string;

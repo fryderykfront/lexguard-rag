@@ -20,6 +20,7 @@ import { DocumentUploader } from "@/components/DocumentUploader";
 import { AuditReport } from "@/components/AuditReport";
 import { ChatPanel } from "@/components/ChatPanel";
 import { SourceDrawer } from "@/components/SourceDrawer";
+import { LanguageSwitcher, useI18n } from "@/components/LanguageProvider";
 
 export default function WorkspacePage({
   params,
@@ -27,6 +28,7 @@ export default function WorkspacePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { t } = useI18n();
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [documents, setDocuments] = useState<ClientDocument[]>([]);
@@ -63,7 +65,7 @@ export default function WorkspacePage({
     return (
       <div className="flex min-h-screen items-center justify-center gap-2 bg-[#F7F6F2] text-sm text-[#5E5C56]">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading legal workbench...
+        {t.loadingWorkbench}
       </div>
     );
   }
@@ -72,13 +74,13 @@ export default function WorkspacePage({
     return (
       <div className="mx-auto max-w-lg px-6 py-20 text-center">
         <p className="text-sm font-medium text-[#8C2D2D]">
-          {error || "Workspace not found"}
+          {error || t.workspaceNotFound}
         </p>
         <Link
           href="/"
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#141413] hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Matters
+          <ArrowLeft className="h-4 w-4" /> {t.backToMatters}
         </Link>
       </div>
     );
@@ -93,7 +95,7 @@ export default function WorkspacePage({
             <Link
               href="/"
               className="rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-2 text-[#5E5C56] transition hover:border-[#141413] hover:text-[#141413]"
-              title="Back to workspaces"
+              title={t.backToWorkspacesTitle}
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -110,7 +112,9 @@ export default function WorkspacePage({
                     key={fw}
                     className="rounded border border-[#E4E1D8] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#5E5C56]"
                   >
-                    {fw === "EU_AI_ACT" ? "EU AI Act" : "GDPR"}
+                    {fw === "EU_AI_ACT"
+                      ? t.frameworkAiAct
+                      : t.frameworkGdprShort}
                   </span>
                 ))}
               </div>
@@ -118,32 +122,35 @@ export default function WorkspacePage({
             </div>
           </div>
 
-          {/* Segmented View Switcher */}
-          <div className="flex rounded-md border border-[#E4E1D8] bg-[#F1EFEA] p-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab("audit")}
-              className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
-                activeTab === "audit"
-                  ? "bg-[#FFFFFF] text-[#141413] shadow-2xs"
-                  : "text-[#5E5C56] hover:text-[#141413]"
-              }`}
-            >
-              <ClipboardCheck className="h-3.5 w-3.5" />
-              Compliance Audit
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("chat")}
-              className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
-                activeTab === "chat"
-                  ? "bg-[#FFFFFF] text-[#141413] shadow-2xs"
-                  : "text-[#5E5C56] hover:text-[#141413]"
-              }`}
-            >
-              <MessageSquareText className="h-3.5 w-3.5" />
-              Grounded Q&amp;A ({messages.length})
-            </button>
+          <div className="flex items-center gap-3">
+            {/* Segmented View Switcher */}
+            <div className="flex rounded-md border border-[#E4E1D8] bg-[#F1EFEA] p-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab("audit")}
+                className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
+                  activeTab === "audit"
+                    ? "bg-[#FFFFFF] text-[#141413] shadow-2xs"
+                    : "text-[#5E5C56] hover:text-[#141413]"
+                }`}
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                {t.tabAudit}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("chat")}
+                className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
+                  activeTab === "chat"
+                    ? "bg-[#FFFFFF] text-[#141413] shadow-2xs"
+                    : "text-[#5E5C56] hover:text-[#141413]"
+                }`}
+              >
+                <MessageSquareText className="h-3.5 w-3.5" />
+                {t.tabChat} ({messages.length})
+              </button>
+            </div>
+            <LanguageSwitcher />
           </div>
         </div>
       </header>

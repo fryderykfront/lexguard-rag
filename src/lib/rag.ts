@@ -11,6 +11,7 @@ import {
   type AuditRequirement,
   type FrameworkCode,
 } from "./regulations-seed";
+import type { Locale } from "./i18n";
 import type {
   AuditFinding,
   AuditSeverity,
@@ -87,7 +88,8 @@ interface RawAuditEvaluation {
 
 async function evaluateSingleRequirement(
   workspaceId: string,
-  req: AuditRequirement
+  req: AuditRequirement,
+  locale: Locale = "en"
 ): Promise<Omit<AuditFinding, "id" | "audit_run_id" | "created_at">> {
   const { regulationHits, clientHits } = await retrieveDualContext({
     workspaceId,
@@ -119,6 +121,11 @@ async function evaluateSingleRequirement(
           .join("\n\n")
       : "No relevant excerpts found in the uploaded client documents.";
 
+  const languageRule =
+    locale === "pl"
+      ? `\n6. Write "analysis", "remediation", and "client_source" in formal Polish legal language (using RODO / Akt o AI terminology). Keep "status" and "severity" strictly as the English schema enum values, and keep "statute_quote" and "client_quote" verbatim in their original source language.`
+      : "";
+
   const prompt = `You are a senior EU regulatory compliance lawyer auditing a client's policy strictly against the provided statutory excerpts.
 
 REQUIREMENT TO AUDIT:
@@ -137,7 +144,7 @@ RULES:
 2. Do NOT hallucinate clauses or assume compliance if the client policy is silent—mark as "Missing" or "Partial".
 3. If the client policy actively contradicts the statutory obligation (e.g., indefinite retention, emotion recognition in hiring, auto-rejecting applicants without human review, US transfers without safeguards), mark as "Conflict" with "High" severity.
 4. Copy short verbatim snippets into statute_quote and client_quote (leave client_quote empty if not addressed).
-5. Provide concise, practical legal remediation wording a lawyer can paste into a redline.`;
+5. Provide concise, practical legal remediation wording a lawyer can paste into a redline.${languageRule}`;
 
   const response = await generateContentWithRetry({
     model: getChatModel(),
@@ -187,7 +194,8 @@ export interface AuditProgressEvent {
 export async function runComplianceAudit(
   workspaceId: string,
   frameworks: FrameworkCode[],
-  onProgress?: (event: AuditProgressEvent) => void | Promise<void>
+  onProgress?: (event: AuditProgressEvent) => void | Promise<void>,
+  locale: Locale = "en"
 ) {
   const supabase = getSupabaseAdmin();
   const activeChecks = AUDIT_CHECKLIST.filter((c) =>
@@ -202,7 +210,11 @@ export async function runComplianceAudit(
     const batch = activeChecks.slice(i, i + batchSize);
     const batchResults = await Promise.all(
       batch.map(async (req) => {
-        const finding = await evaluateSingleRequirement(workspaceId, req);
+        const finding = await evaluateSingleRequirement(
+          workspaceId,
+          req,
+          locale
+        );
         return finding;
       })
     );
@@ -264,24 +276,33 @@ export async function runComplianceAudit(
 }
 
 /**
- * Condenses a follow-up legal question into a standalone search query using recent turns
- * so hybrid retrieval captures referenced articles, clauses, or concepts.
+ * Condenses a follow-up legal question (or translates Polish queries with English
+ * statutory keywords) into a standalone search query so hybrid retrieval captures
+ * both English EUR-Lex statutes and multilingual client policies.
  */
 async function rewriteFollowUpQuery(
   question: string,
-  history: Array<{ role: "user" | "assistant"; content: string }>
+  history: Array<{ role: "user" | "assistant"; content: string }>,
+  locale: Locale = "en"
 ): Promise<string> {
-  if (history.length === 0) return question;
+  if (history.length === 0 && locale === "en") return question;
 
   const recent = history
     .slice(-4)
     .map((m) => `${m.role.toUpperCase()}: ${m.content.slice(0, 400)}`)
     .join("\n");
 
+  const bilingualHint =
+    locale === "pl"
+      ? " Include the relevant English statutory keywords (e.g. GDPR, EU AI Act, Article numbers, retention, automated decision-making) so full-text and vector search match English EUR-Lex texts as well as Polish client policies."
+      : "";
+
   try {
     const response = await generateContentWithRetry({
       model: getChatModel(),
-      contents: `Rewrite the follow-up question into a concise standalone legal search query (under 35 words) preserving any GDPR / EU AI Act article numbers, policy clauses, or topics from the conversation. Return ONLY the rewritten query text.\n\nCONVERSATION:\n${recent}\n\nFOLLOW-UP QUESTION:\n${question}`,
+      contents: `Rewrite the question into a concise standalone legal search query (under 40 words) preserving any GDPR / EU AI Act article numbers, policy clauses, or topics.${bilingualHint} Return ONLY the rewritten query text.\n\n${
+        recent ? `CONVERSATION:\n${recent}\n\n` : ""
+      }QUESTION:\n${question}`,
       config: { temperature: 0 },
     });
     const rewritten = response.text?.trim();
@@ -299,10 +320,17 @@ export async function answerGroundedQuestion(params: {
   question: string;
   frameworks: FrameworkCode[];
   history?: Array<{ role: "user" | "assistant"; content: string }>;
+  locale?: Locale;
 }): Promise<{ answer: string; citations: SourceCitation[] }> {
-  const { workspaceId, question, frameworks, history = [] } = params;
+  const {
+    workspaceId,
+    question,
+    frameworks,
+    history = [],
+    locale = "en",
+  } = params;
 
-  const retrievalQuery = await rewriteFollowUpQuery(question, history);
+  const retrievalQuery = await rewriteFollowUpQuery(question, history, locale);
 
   const { regulationHits, clientHits } = await retrieveDualContext({
     workspaceId,
@@ -345,6 +373,11 @@ export async function answerGroundedQuestion(params: {
     .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
     .join("\n");
 
+  const languageInstruction =
+    locale === "pl"
+      ? `\n6. Write your entire response in formal Polish legal language (using RODO / Akt o AI terminology). If the uploaded client policy does not address the question, state clearly: "Nie uregulowano w przesłanych dokumentach klienta."`
+      : "";
+
   const prompt = `You are LexGuard, a strictly grounded EU legal compliance assistant (GDPR & EU AI Act) supporting qualified lawyers.
 
 INSTRUCTIONS:
@@ -352,7 +385,7 @@ INSTRUCTIONS:
 2. Cite sources inline right after every legal or factual claim using the exact bracketed tags like [R1] or [C2].
 3. If the uploaded client policy does not address the question, state clearly: "Not addressed in the uploaded client documents."
 4. Never fabricate article numbers, case law, or client clauses not present in the sources.
-5. Structure your answer clearly with short headings or bullet points suitable for a legal memo.
+5. Structure your answer clearly with short headings or bullet points suitable for a legal memo.${languageInstruction}
 
 RETRIEVED SOURCES:
 ${contextBlock || "No sources retrieved."}

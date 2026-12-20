@@ -7,6 +7,7 @@ export const maxDuration = 60;
 
 const runAuditSchema = z.object({
   frameworks: z.array(z.enum(["GDPR", "EU_AI_ACT"])).min(1).optional(),
+  locale: z.enum(["en", "pl"]).optional().default("en"),
 });
 
 export async function POST(
@@ -45,6 +46,7 @@ export async function POST(
       parsed.success && parsed.data.frameworks
         ? parsed.data.frameworks
         : ws.frameworks;
+    const locale = parsed.success ? parsed.data.locale : "en";
 
     const { count: regCount } = await supabase
       .from("regulation_chunks")
@@ -81,7 +83,8 @@ export async function POST(
               frameworks,
               (progress) => {
                 sendEvent("progress", progress);
-              }
+              },
+              locale
             );
             sendEvent("complete", { auditRun });
           } catch (err) {
@@ -104,7 +107,12 @@ export async function POST(
       });
     }
 
-    const auditRun = await runComplianceAudit(workspaceId, frameworks);
+    const auditRun = await runComplianceAudit(
+      workspaceId,
+      frameworks,
+      undefined,
+      locale
+    );
     return NextResponse.json({ auditRun }, { status: 201 });
   } catch (err) {
     return NextResponse.json(

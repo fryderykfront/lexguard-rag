@@ -2,6 +2,7 @@
 
 import { BookOpen, FileText, X } from "lucide-react";
 import type { SourceCitation } from "@/lib/types";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface SourceDrawerProps {
   citation: SourceCitation | null;
@@ -9,6 +10,7 @@ interface SourceDrawerProps {
 }
 
 export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
+  const { t } = useI18n();
   if (!citation) return null;
 
   const isStatute = citation.kind === "regulation";
@@ -37,7 +39,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
                   {citation.refId}
                 </span>
                 <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-                  {isStatute ? "Statutory Source" : "Client Policy Excerpt"}
+                  {isStatute ? t.statutorySource : t.clientPolicyExcerpt}
                 </span>
               </div>
               <h3 className="mt-1 font-serif text-lg font-medium text-[#141413]">
@@ -48,7 +50,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
           <button
             onClick={onClose}
             className="rounded-md p-1.5 text-[#7A776F] transition hover:bg-[#EFECE6] hover:text-[#141413]"
-            aria-label="Close source viewer"
+            aria-label={t.closeSourceViewer}
           >
             <X className="h-5 w-5" />
           </button>
@@ -57,7 +59,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           <div>
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-              Section / Heading
+              {t.sectionHeading}
             </p>
             <p className="mt-1 text-sm font-medium text-[#141413]">
               {citation.heading}
@@ -66,7 +68,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
 
           <div>
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A776F]">
-              Verbatim Indexed Excerpt
+              {t.verbatimExcerpt}
             </p>
             <div className="mt-2 rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-4 font-serif text-[15px] leading-relaxed text-[#141413] whitespace-pre-wrap">
               {citation.excerpt}
@@ -75,7 +77,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
         </div>
 
         <div className="border-t border-[#E4E1D8] bg-[#FAF9F6] px-6 py-3 font-mono text-[11px] text-[#7A776F]">
-          Chunk ID: {citation.chunkId}
+          {t.chunkIdLabel}: {citation.chunkId}
         </div>
       </div>
     </div>

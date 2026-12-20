@@ -9,6 +9,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import type { ClientDocument } from "@/lib/types";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface DocumentUploaderProps {
   workspaceId: string;
@@ -23,6 +24,7 @@ export function DocumentUploader({
   onUploaded,
   onDeleted,
 }: DocumentUploaderProps) {
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [loadingSample, setLoadingSample] = useState(false);
@@ -102,7 +104,7 @@ export function DocumentUploader({
     <div className="space-y-4">
       <div className="flex items-center justify-between border-b border-[#EFECE6] pb-2.5">
         <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#5E5C56]">
-          Matter Documents ({documents.length})
+          {t.matterDocuments} ({documents.length})
         </h2>
       </div>
 
@@ -125,17 +127,17 @@ export function DocumentUploader({
           <div className="flex flex-col items-center gap-2 py-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#141413]" />
             <p className="text-xs font-medium text-[#141413]">
-              Parsing, chunking &amp; embedding...
+              {t.parsingEmbedding}
             </p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5 py-1">
             <UploadCloud className="h-5 w-5 text-[#7A776F] transition group-hover:text-[#141413]" />
             <p className="text-xs font-medium text-[#141413]">
-              Upload client policy
+              {t.uploadClientPolicy}
             </p>
             <p className="font-mono text-[10px] text-[#7A776F]">
-              PDF · DOCX · TXT · MD
+              {t.uploadFormats}
             </p>
           </div>
         )}
@@ -153,7 +155,7 @@ export function DocumentUploader({
         ) : (
           <Sparkles className="h-3.5 w-3.5 text-[#7C5217]" />
         )}
-        Load Sample Policy (NovaHire)
+        {t.loadSamplePolicy}
       </button>
 
       {error && (
@@ -166,8 +168,7 @@ export function DocumentUploader({
       <div className="space-y-2">
         {documents.length === 0 ? (
           <p className="rounded-md border border-[#EFECE6] bg-[#FAF9F6] p-3 text-xs leading-relaxed text-[#7A776F]">
-            No client documents indexed yet. Upload a privacy policy, DPA, or AI
-            policy—or load the sample above—to start auditing.
+            {t.noDocsYet}
           </p>
         ) : (
           documents.map((doc) => (
@@ -182,8 +183,9 @@ export function DocumentUploader({
                     {doc.filename}
                   </p>
                   <p className="mt-0.5 font-mono text-[10px] text-[#7A776F]">
-                    {doc.page_count} {doc.page_count === 1 ? "page" : "pages"} ·{" "}
-                    {doc.chunk_count} chunks
+                    {doc.page_count}{" "}
+                    {doc.page_count === 1 ? t.pageSingular : t.pagePlural} ·{" "}
+                    {doc.chunk_count} {t.chunksUnit}
                   </p>
                 </div>
               </div>
@@ -192,7 +194,7 @@ export function DocumentUploader({
                 onClick={() => handleDelete(doc.id)}
                 disabled={deletingId === doc.id}
                 className="rounded p-1 text-[#9B978E] transition hover:bg-[#FAF1F1] hover:text-[#8C2D2D] disabled:opacity-40"
-                title="Remove document"
+                title={t.removeDocTitle}
               >
                 {deletingId === doc.id ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
