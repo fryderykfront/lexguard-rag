@@ -103,3 +103,67 @@ export interface ChatMessage {
   citations: SourceCitation[];
   created_at: string;
 }
+
+export type AiActRiskTier =
+  | "Prohibited"
+  | "High-Risk"
+  | "Limited-Risk"
+  | "Minimal-Risk";
+
+export type AiActOperatorRole =
+  | "Provider"
+  | "Deployer"
+  | "Importer"
+  | "Distributor";
+
+export type AiActGpaiFlag = "none" | "gpai" | "gpai_systemic";
+
+export interface RiskClassifierAnswers {
+  systemName: string;
+  systemDescription: string;
+  operatorRole: AiActOperatorRole;
+  prohibitedPractices: string[];
+  annexISafetyComponent: boolean;
+  annexIIIDomains: string[];
+  art6DerogationClaimed: boolean;
+  profilesNaturalPersons: boolean;
+  transparencyTriggers: string[];
+  gpaiFlag: AiActGpaiFlag;
+}
+
+export interface RiskTriggeredProvision {
+  articleRef: string;
+  title: string;
+  category: "Prohibited" | "High-Risk" | "Transparency" | "GPAI" | "Derogation";
+  reason: string;
+}
+
+export interface RiskObligationItem {
+  articleRef: string;
+  title: string;
+  description: string;
+  deadline: string;
+  appliesTo: string;
+}
+
+export interface RiskClassificationResult {
+  id: string;
+  workspace_id: string;
+  mode: "questionnaire" | "auto_rag";
+  system_name: string;
+  system_description: string;
+  operator_role: AiActOperatorRole;
+  risk_tier: AiActRiskTier;
+  gpai_flag: AiActGpaiFlag;
+  art6_derogation_claimed: boolean;
+  confidence: "High" | "Medium" | "Low";
+  summary: string;
+  rationale: string;
+  penalty_tier: string;
+  compliance_deadline: string;
+  triggered_provisions: RiskTriggeredProvision[];
+  obligations: RiskObligationItem[];
+  citations: SourceCitation[];
+  answers?: RiskClassifierAnswers | null;
+  created_at: string;
+}

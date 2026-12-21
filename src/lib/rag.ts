@@ -1,11 +1,13 @@
 import { getSupabaseAdmin } from "./supabase";
 import {
+  AI_ACT_CLASSIFICATION_SCHEMA,
   AUDIT_FINDING_SCHEMA,
   embedText,
   generateContentWithRetry,
   getChatModel,
   toPgVector,
 } from "./gemini";
+import { classifyAiSystemDeterministic } from "./ai-act-classifier";
 import {
   AUDIT_CHECKLIST,
   type AuditRequirement,
@@ -13,12 +15,16 @@ import {
 } from "./regulations-seed";
 import type { Locale } from "./i18n";
 import type {
+  AiActGpaiFlag,
+  AiActOperatorRole,
   AuditFinding,
   AuditSeverity,
   AuditStatus,
   AuditSummary,
   ClientChunkHit,
   RegulationChunkHit,
+  RiskClassificationResult,
+  RiskClassifierAnswers,
   SourceCitation,
 } from "./types";
 
@@ -407,4 +413,168 @@ ${question}`;
     "I could not generate a grounded answer from the retrieved sources.";
 
   return { answer, citations };
+}
+
+interface RawRagClassification {
+  system_name: string;
+  system_description: string;
+  operator_role: AiActOperatorRole;
+  prohibited_practices: string[];
+  annex_i_safety_component: boolean;
+  annex_iii_domains: string[];
+  art6_derogation_claimed: boolean;
+  profiles_natural_persons: boolean;
+  transparency_triggers: string[];
+  gpai_flag: AiActGpaiFlag;
+  confidence: "High" | "Medium" | "Low";
+  rationale: string;
+}
+
+/**
+ * Auto-classifies a client's AI system under the EU AI Act by retrieving from
+ * both the official EU AI Act corpus and the workspace's uploaded documents,
+ * extracting structured statutory triggers with Gemini, and passing them
+ * through the deterministic EU AI Act classification engine.
+ */
+export async function classifyWorkspaceAiSystemWithRag(params: {
+  workspaceId: string;
+  locale?: Locale;
+}): Promise<Omit<RiskClassificationResult, "id" | "created_at">> {
+  const { workspaceId, locale = "en" } = params;
+
+  // Retrieve across key EU AI Act risk-classification queries in parallel
+  const [prohibitedCtx, highRiskCtx, transparencyCtx] = await Promise.all([
+    retrieveDualContext({
+      workspaceId,
+      query:
+        "Article 5 prohibited AI practices emotion recognition workplace social scoring biometric manipulation",
+      frameworks: ["EU_AI_ACT"],
+      regLimit: 3,
+      clientLimit: 4,
+    }),
+    retrieveDualContext({
+      workspaceId,
+      query:
+        "Article 6 Annex III high-risk AI system employment recruitment screening credit scoring biometric profiling human oversight",
+      frameworks: ["EU_AI_ACT"],
+      regLimit: 3,
+      clientLimit: 4,
+    }),
+    retrieveDualContext({
+      workspaceId,
+      query:
+        "Article 50 transparency chatbot synthetic content deepfake Article 51 GPAI general purpose AI model",
+      frameworks: ["EU_AI_ACT"],
+      regLimit: 2,
+      clientLimit: 3,
+    }),
+  ]);
+
+  // Deduplicate retrieved chunks by id while preserving relevance order
+  const regMap = new Map<string, RegulationChunkHit>();
+  for (const hit of [
+    ...prohibitedCtx.regulationHits,
+    ...highRiskCtx.regulationHits,
+    ...transparencyCtx.regulationHits,
+  ]) {
+    if (!regMap.has(hit.id)) regMap.set(hit.id, hit);
+  }
+  const clientMap = new Map<string, ClientChunkHit>();
+  for (const hit of [
+    ...prohibitedCtx.clientHits,
+    ...highRiskCtx.clientHits,
+    ...transparencyCtx.clientHits,
+  ]) {
+    if (!clientMap.has(hit.id)) clientMap.set(hit.id, hit);
+  }
+
+  const regulationHits = Array.from(regMap.values()).slice(0, 6);
+  const clientHits = Array.from(clientMap.values()).slice(0, 8);
+
+  const citations: SourceCitation[] = [
+    ...regulationHits.map((r, idx) => ({
+      refId: `R${idx + 1}`,
+      kind: "regulation" as const,
+      chunkId: r.id,
+      label: r.article_ref,
+      heading: r.heading,
+      excerpt: r.content,
+    })),
+    ...clientHits.map((c, idx) => ({
+      refId: `C${idx + 1}`,
+      kind: "client" as const,
+      chunkId: c.id,
+      label: `${c.filename} (p. ${c.page_number})`,
+      heading: c.section_heading || "Client Policy Excerpt",
+      excerpt: c.content,
+    })),
+  ];
+
+  const contextBlock = citations
+    .map(
+      (c) =>
+        `[${c.refId}] (${c.kind === "regulation" ? "STATUTE" : "CLIENT POLICY"}) ${
+          c.label
+        } — ${c.heading}\n${c.excerpt}`
+    )
+    .join("\n\n");
+
+  const languageRule =
+    locale === "pl"
+      ? `\n6. Write "system_name", "system_description", and "rationale" in formal Polish legal language (using Akt o AI terminology). Keep enum values strictly as defined in the schema.`
+      : "";
+
+  const prompt = `You are a senior EU AI Act (Regulation (EU) 2024/1689) regulatory lawyer classifying a client's AI system strictly from the retrieved statutory and client document excerpts below.
+
+RETRIEVED SOURCES:
+${contextBlock || "No sources retrieved."}
+
+RULES:
+1. Ground every boolean and array selection strictly in the CLIENT POLICY excerpts ([C1]..[C8]) and STATUTE excerpts ([R1]..[R6]).
+2. Flag an Art. 5 prohibited practice ID ONLY if the client document clearly describes that practice (e.g., emotion recognition in hiring/workplace -> "art5_1f_emotion_workplace_edu").
+3. Flag Annex III domain IDs clearly evidenced in the client document (e.g., CV screening / recruitment / candidate ranking -> "annex3_4_employment").
+4. Set "profiles_natural_persons" to true if the AI scores, ranks, profiles, or evaluates individuals.
+5. In "rationale", cite the exact [R#] and [C#] tags supporting each triggered provision.${languageRule}`;
+
+  const response = await generateContentWithRetry({
+    model: getChatModel(),
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: AI_ACT_CLASSIFICATION_SCHEMA,
+      temperature: 0.1,
+    },
+  });
+
+  const text = response.text?.trim() || "{}";
+  const raw = JSON.parse(text) as RawRagClassification;
+
+  const answers: RiskClassifierAnswers = {
+    systemName: raw.system_name || "Client AI System",
+    systemDescription: raw.system_description || "",
+    operatorRole: raw.operator_role || "Deployer",
+    prohibitedPractices: Array.isArray(raw.prohibited_practices)
+      ? raw.prohibited_practices
+      : [],
+    annexISafetyComponent: Boolean(raw.annex_i_safety_component),
+    annexIIIDomains: Array.isArray(raw.annex_iii_domains)
+      ? raw.annex_iii_domains
+      : [],
+    art6DerogationClaimed: Boolean(raw.art6_derogation_claimed),
+    profilesNaturalPersons: Boolean(raw.profiles_natural_persons),
+    transparencyTriggers: Array.isArray(raw.transparency_triggers)
+      ? raw.transparency_triggers
+      : [],
+    gpaiFlag: raw.gpai_flag || "none",
+  };
+
+  const classified = classifyAiSystemDeterministic(answers, workspaceId, locale);
+
+  return {
+    ...classified,
+    mode: "auto_rag",
+    confidence: raw.confidence || "Medium",
+    rationale: raw.rationale?.trim() || classified.rationale,
+    citations,
+  };
 }

@@ -8,17 +8,20 @@ import {
   Loader2,
   MessageSquareText,
   Scale,
+  ShieldAlert,
 } from "lucide-react";
 import type {
   AuditRun,
   ChatMessage,
   ClientDocument,
+  RiskClassificationResult,
   SourceCitation,
   Workspace,
 } from "@/lib/types";
 import { DocumentUploader } from "@/components/DocumentUploader";
 import { AuditReport } from "@/components/AuditReport";
 import { ChatPanel } from "@/components/ChatPanel";
+import { RiskClassifier } from "@/components/RiskClassifier";
 import { SourceDrawer } from "@/components/SourceDrawer";
 import { LanguageSwitcher, useI18n } from "@/components/LanguageProvider";
 import { ThemeToggle } from "@/components/ThemeProvider";
@@ -34,8 +37,10 @@ export default function WorkspacePage({
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [documents, setDocuments] = useState<ClientDocument[]>([]);
   const [latestAudit, setLatestAudit] = useState<AuditRun | null>(null);
+  const [latestClassification, setLatestClassification] =
+    useState<RiskClassificationResult | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [activeTab, setActiveTab] = useState<"audit" | "chat">("audit");
+  const [activeTab, setActiveTab] = useState<"audit" | "risk" | "chat">("audit");
   const [inspectedCitation, setInspectedCitation] =
     useState<SourceCitation | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,6 +57,18 @@ export default function WorkspacePage({
         setWorkspace(data.workspace);
         setDocuments(data.documents ?? []);
         setLatestAudit(data.latestAudit ?? null);
+        if (data.latestClassification) {
+          setLatestClassification(data.latestClassification);
+        } else {
+          try {
+            const cached = localStorage.getItem(`lexguard_risk_${id}`);
+            if (cached) {
+              setLatestClassification(JSON.parse(cached));
+            }
+          } catch {
+            // ignore localStorage read errors
+          }
+        }
         setMessages(data.messages ?? []);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load workspace");
@@ -142,6 +159,18 @@ export default function WorkspacePage({
               </button>
               <button
                 type="button"
+                onClick={() => setActiveTab("risk")}
+                className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
+                  activeTab === "risk"
+                    ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                <ShieldAlert className="h-3.5 w-3.5" />
+                {t.tabRisk}
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab("chat")}
                 className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
                   activeTab === "chat"
@@ -175,7 +204,7 @@ export default function WorkspacePage({
           </div>
         </aside>
 
-        {/* Right Main Panel: Audit or Grounded Q&A */}
+        {/* Right Main Panel: Audit, AI Risk Classifier, or Grounded Q&A */}
         <section className="lg:col-span-9">
           {activeTab === "audit" ? (
             <AuditReport
@@ -186,6 +215,26 @@ export default function WorkspacePage({
               hasDocuments={documents.length > 0}
               auditRun={latestAudit}
               onAuditComplete={(run) => setLatestAudit(run)}
+            />
+          ) : activeTab === "risk" ? (
+            <RiskClassifier
+              workspaceId={workspace.id}
+              workspaceName={workspace.name}
+              clientName={workspace.client_name}
+              hasDocuments={documents.length > 0}
+              classification={latestClassification}
+              onClassificationChange={(result) => {
+                setLatestClassification(result);
+                try {
+                  localStorage.setItem(
+                    `lexguard_risk_${workspace.id}`,
+                    JSON.stringify(result)
+                  );
+                } catch {
+                  // ignore localStorage write errors
+                }
+              }}
+              onInspectCitation={(cit) => setInspectedCitation(cit)}
             />
           ) : (
             <ChatPanel

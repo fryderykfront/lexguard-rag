@@ -174,3 +174,121 @@ export const AUDIT_FINDING_SCHEMA = {
     "remediation",
   ],
 };
+
+export const AI_ACT_CLASSIFICATION_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    system_name: {
+      type: Type.STRING,
+      description:
+        "Short name of the AI system described in the client documents (e.g., 'NovaHire Automated Screening Engine').",
+    },
+    system_description: {
+      type: Type.STRING,
+      description:
+        "Concise 1-2 sentence summary of what the AI system does based on the uploaded documents.",
+    },
+    operator_role: {
+      type: Type.STRING,
+      enum: ["Provider", "Deployer", "Importer", "Distributor"],
+      description:
+        "Primary EU AI Act operator role of the client organization (Provider if developing/placing on market; Deployer if using under authority).",
+    },
+    prohibited_practices: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.STRING,
+        enum: [
+          "art5_1a_subliminal",
+          "art5_1b_vulnerability",
+          "art5_1c_social_scoring",
+          "art5_1d_predictive_policing",
+          "art5_1e_facial_scraping",
+          "art5_1f_emotion_workplace_edu",
+          "art5_1g_biometric_categorisation",
+          "art5_1h_realtime_rbi",
+        ],
+      },
+      description:
+        "Exact Art. 5 prohibited practice IDs clearly evidenced in the client documents. Empty array if none.",
+    },
+    annex_i_safety_component: {
+      type: Type.BOOLEAN,
+      description:
+        "True only if the AI is a safety component of an Annex I EU-harmonized regulated product (medical devices, machinery, vehicles, aviation, etc.).",
+    },
+    annex_iii_domains: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.STRING,
+        enum: [
+          "annex3_1_biometrics",
+          "annex3_2_critical_infra",
+          "annex3_3_education",
+          "annex3_4_employment",
+          "annex3_5_essential_services",
+          "annex3_6_law_enforcement",
+          "annex3_7_migration",
+          "annex3_8_justice",
+        ],
+      },
+      description:
+        "Exact Annex III high-risk domain IDs clearly evidenced in the client documents. Empty array if none.",
+    },
+    art6_derogation_claimed: {
+      type: Type.BOOLEAN,
+      description:
+        "True only if the document explicitly claims the AI performs solely a narrow procedural/preparatory task with no significant risk of harm under Art. 6(3).",
+    },
+    profiles_natural_persons: {
+      type: Type.BOOLEAN,
+      description:
+        "True if the AI system profiles, scores, ranks, or evaluates natural persons (which bars the Art. 6(3) derogation).",
+    },
+    transparency_triggers: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.STRING,
+        enum: [
+          "art50_1_human_interaction",
+          "art50_2_synthetic_content",
+          "art50_3_emotion_biometric_notice",
+          "art50_4_deepfakes_public_text",
+        ],
+      },
+      description:
+        "Exact Art. 50 transparency trigger IDs evidenced in the client documents.",
+    },
+    gpai_flag: {
+      type: Type.STRING,
+      enum: ["none", "gpai", "gpai_systemic"],
+      description:
+        "Set to 'gpai' if the client develops/provides a general-purpose AI model, 'gpai_systemic' if systemic risk (>10^25 FLOPs), otherwise 'none'.",
+    },
+    confidence: {
+      type: Type.STRING,
+      enum: ["High", "Medium", "Low"],
+      description:
+        "Confidence in the classification based on how clearly the uploaded client policies describe the AI system.",
+    },
+    rationale: {
+      type: Type.STRING,
+      description:
+        "Concise 3-5 sentence counsel-grade legal rationale citing [R#] statutory and [C#] client excerpts.",
+    },
+  },
+  required: [
+    "system_name",
+    "system_description",
+    "operator_role",
+    "prohibited_practices",
+    "annex_i_safety_component",
+    "annex_iii_domains",
+    "art6_derogation_claimed",
+    "profiles_natural_persons",
+    "transparency_triggers",
+    "gpai_flag",
+    "confidence",
+    "rationale",
+  ],
+};

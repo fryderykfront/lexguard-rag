@@ -1,4 +1,9 @@
-import type { AuditSeverity, AuditStatus } from "./types";
+import type {
+  AiActOperatorRole,
+  AiActRiskTier,
+  AuditSeverity,
+  AuditStatus,
+} from "./types";
 
 export type Locale = "en" | "pl";
 
@@ -55,6 +60,7 @@ export const TRANSLATIONS = {
     backToMatters: "Back to Matters",
     backToWorkspacesTitle: "Back to workspaces",
     tabAudit: "Compliance Audit",
+    tabRisk: "AI Risk Classifier",
     tabChat: "Grounded Q&A",
 
     // DocumentUploader
@@ -126,6 +132,58 @@ export const TRANSLATIONS = {
     sectionHeading: "Section / Heading",
     verbatimExcerpt: "Verbatim Indexed Excerpt",
     chunkIdLabel: "Chunk ID",
+
+    // RiskClassifier
+    riskTitle: "EU AI Act Risk Tier Classifier",
+    riskSubtitle:
+      "Determine whether a client's AI system is Prohibited (Art. 5), High-Risk (Art. 6 / Annex III), Limited-Risk (Art. 50), or Minimal-Risk — automatically from uploaded policies or via structured legal screening.",
+    riskAutoBtn: "Auto-Classify from Policies",
+    riskAutoRunning: "Analyzing policies against EU AI Act...",
+    riskModeAuto: "Auto-Classify (RAG)",
+    riskModeManual: "Interactive Screening",
+    riskSystemProfileTitle: "1. AI System Profile & Operator Role",
+    riskSystemNameLabel: "AI System Name",
+    riskSystemNamePlaceholder: "e.g., NovaHire Automated Candidate Screener",
+    riskSystemDescLabel: "System Purpose & Functionality (optional)",
+    riskSystemDescPlaceholder:
+      "Briefly describe what the AI system does, who it affects, and how outputs are used...",
+    riskRoleLabel: "Client's EU AI Act Role",
+    riskProhibitedTitle: "2. Prohibited Practices Screening (Art. 5)",
+    riskProhibitedHint:
+      "Select any practice that applies. Even a single match classifies the system as Prohibited across the EU (in force since 2 Feb 2025).",
+    riskHighRiskTitle: "3. High-Risk Screening (Art. 6, Annex I & Annex III)",
+    riskAnnexILabel:
+      "Safety component of an EU-harmonized regulated product (Annex I: medical devices, machinery, vehicles, aviation, etc.)",
+    riskAnnexIIILabel: "Annex III High-Risk Use-Case Domains",
+    riskDerogationTitle: "Art. 6(3) Non-High-Risk Derogation Check",
+    riskDerogationLabel:
+      "System performs only a narrow procedural or preparatory task and poses no significant risk of harm (Art. 6(3))",
+    riskProfilingLabel:
+      "System performs profiling, scoring, or ranking of natural persons (bars Art. 6(3) derogation)",
+    riskTransparencyTitle: "4. Transparency & GPAI Screening (Art. 50 & Ch. V)",
+    riskGpaiLabel: "General-Purpose AI (GPAI) Model Status (Art. 51–55)",
+    riskGpaiNone: "Not a GPAI model provider",
+    riskGpaiStandard: "GPAI Model Provider (Art. 53)",
+    riskGpaiSystemic: "GPAI Model with Systemic Risk >10²⁵ FLOPs (Art. 55)",
+    riskSubmitBtn: "Classify AI System",
+    riskResetBtn: "Reset",
+    riskEditAnswersBtn: "Edit Screening Answers",
+    riskResultBadgeModeRag: "RAG Auto-Classified",
+    riskResultBadgeModeManual: "Structured Screening",
+    riskConfidenceLabel: "Confidence",
+    riskDeadlineLabel: "Key Enforcement Deadline",
+    riskPenaltyLabel: "Maximum Penalty Exposure",
+    riskRoleMetricLabel: "Operator Role",
+    riskGpaiBadge: "GPAI Regime Active",
+    riskRationaleTitle: "Legal Classification Rationale",
+    riskTriggeredTitle: "Triggered Statutory Provisions",
+    riskNoTriggers:
+      "No Art. 5 prohibitions, Annex I/III high-risk triggers, or Art. 50 transparency triggers were matched.",
+    riskObligationsTitle: "Applicable EU AI Act Obligations",
+    riskCitationsTitle: "Retrieved Statutory & Policy Evidence",
+    riskExportMdBtn: "Export Memo (.md)",
+    riskNoDocsHint:
+      "Upload a client policy (or load the NovaHire sample) to enable one-click RAG auto-classification, or complete the interactive screening below.",
   },
   pl: {
     brandSubtitle: "Inteligencja Regulacyjna UE",
@@ -179,6 +237,7 @@ export const TRANSLATIONS = {
     backToMatters: "Powrót do listy spraw",
     backToWorkspacesTitle: "Powrót do spraw",
     tabAudit: "Audyt zgodności",
+    tabRisk: "Klasyfikator AI",
     tabChat: "Pytania i odpowiedzi",
 
     // DocumentUploader
@@ -251,6 +310,58 @@ export const TRANSLATIONS = {
     sectionHeading: "Sekcja / Nagłówek",
     verbatimExcerpt: "Dosłowny zaindeksowany fragment",
     chunkIdLabel: "ID fragmentu",
+
+    // RiskClassifier
+    riskTitle: "Klasyfikator poziomu ryzyka — Akt o AI",
+    riskSubtitle:
+      "Określ, czy system AI klienta jest Zakazany (Art. 5), Wysokiego ryzyka (Art. 6 / Zał. III), Ograniczonego ryzyka (Art. 50) czy Minimalnego ryzyka — automatycznie z polityk lub przez kwestionariusz.",
+    riskAutoBtn: "Klasyfikuj automatycznie z polityk",
+    riskAutoRunning: "Analiza polityk względem Aktu o AI...",
+    riskModeAuto: "Auto-klasyfikacja (RAG)",
+    riskModeManual: "Kwestionariusz prawny",
+    riskSystemProfileTitle: "1. Profil systemu AI i rola operatora",
+    riskSystemNameLabel: "Nazwa systemu AI",
+    riskSystemNamePlaceholder: "np. NovaHire — automatyczna selekcja kandydatów",
+    riskSystemDescLabel: "Cel i sposób działania systemu (opcjonalnie)",
+    riskSystemDescPlaceholder:
+      "Opisz krótko, co robi system AI, kogo dotyczy i jak wykorzystywane są jego wyniki...",
+    riskRoleLabel: "Rola klienta w Akcie o AI",
+    riskProhibitedTitle: "2. Weryfikacja zakazanych praktyk (Art. 5)",
+    riskProhibitedHint:
+      "Zaznacz każdą występującą praktykę. Już jedna przesłanka kwalifikuje system jako Zakazany w UE (obowiązuje od 2 lutego 2025 r.).",
+    riskHighRiskTitle: "3. Weryfikacja wysokiego ryzyka (Art. 6, Zał. I i Zał. III)",
+    riskAnnexILabel:
+      "Element bezpieczeństwa produktu objętego harmonizacją UE (Załącznik I: wyroby medyczne, maszyny, pojazdy, lotnictwo itp.)",
+    riskAnnexIIILabel: "Obszary wysokiego ryzyka z Załącznika III",
+    riskDerogationTitle: "Test wyjątku z art. 6 ust. 3 (brak istotnego ryzyka)",
+    riskDerogationLabel:
+      "System wykonuje wyłącznie wąskie zadanie proceduralne lub przygotowawcze bez istotnego ryzyka szkody (Art. 6 ust. 3)",
+    riskProfilingLabel:
+      "System dokonuje profilowania, punktacji lub rankingu osób fizycznych (wyłącza wyjątek z Art. 6 ust. 3)",
+    riskTransparencyTitle: "4. Przejrzystość i modele GPAI (Art. 50 i Rozdz. V)",
+    riskGpaiLabel: "Status modelu AI ogólnego przeznaczenia (GPAI, Art. 51–55)",
+    riskGpaiNone: "Nie dotyczy (brak dostarczania modelu GPAI)",
+    riskGpaiStandard: "Dostawca modelu GPAI (Art. 53)",
+    riskGpaiSystemic: "Model GPAI z ryzykiem systemowym >10²⁵ FLOPs (Art. 55)",
+    riskSubmitBtn: "Klasyfikuj system AI",
+    riskResetBtn: "Wyczyść",
+    riskEditAnswersBtn: "Edytuj odpowiedzi kwestionariusza",
+    riskResultBadgeModeRag: "Auto-klasyfikacja RAG",
+    riskResultBadgeModeManual: "Kwestionariusz prawny",
+    riskConfidenceLabel: "Pewność oceny",
+    riskDeadlineLabel: "Kluczowy termin wejścia w życie",
+    riskPenaltyLabel: "Maksymalna kara administracyjna",
+    riskRoleMetricLabel: "Rola operatora",
+    riskGpaiBadge: "Reżim GPAI aktywny",
+    riskRationaleTitle: "Uzasadnienie prawne klasyfikacji",
+    riskTriggeredTitle: "Aktywowane przepisy ustawowe",
+    riskNoTriggers:
+      "Nie zidentyfikowano przesłanek zakazu (Art. 5), wysokiego ryzyka (Zał. I/III) ani przejrzystości (Art. 50).",
+    riskObligationsTitle: "Mające zastosowanie obowiązki z Aktu o AI",
+    riskCitationsTitle: "Pobrane źródła ustawowe i fragmenty polityk",
+    riskExportMdBtn: "Eksportuj memo (.md)",
+    riskNoDocsHint:
+      "Prześlij politykę klienta (lub załaduj przykład NovaHire), aby uruchomić automatyczną klasyfikację RAG, albo wypełnij kwestionariusz poniżej.",
   },
 } as const;
 
@@ -278,4 +389,32 @@ export function formatSeverityLabel(
     Low: "Niskie ryzyko",
   };
   return map[severity] ?? severity;
+}
+
+export function formatRiskTierLabel(
+  tier: AiActRiskTier,
+  locale: Locale
+): string {
+  if (locale === "en") return tier;
+  const map: Record<AiActRiskTier, string> = {
+    Prohibited: "Zakazany (Art. 5)",
+    "High-Risk": "Wysokie ryzyko",
+    "Limited-Risk": "Ograniczone ryzyko",
+    "Minimal-Risk": "Minimalne ryzyko",
+  };
+  return map[tier] ?? tier;
+}
+
+export function formatOperatorRoleLabel(
+  role: AiActOperatorRole,
+  locale: Locale
+): string {
+  if (locale === "en") return role;
+  const map: Record<AiActOperatorRole, string> = {
+    Provider: "Dostawca",
+    Deployer: "Podmiot stosujący",
+    Importer: "Importer",
+    Distributor: "Dystrybutor",
+  };
+  return map[role] ?? role;
 }

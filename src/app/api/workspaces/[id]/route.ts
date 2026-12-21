@@ -9,7 +9,7 @@ export async function GET(
     const { id } = await context.params;
     const supabase = getSupabaseAdmin();
 
-    const [wsRes, docsRes, runsRes, chatRes] = await Promise.all([
+    const [wsRes, docsRes, runsRes, chatRes, riskRes] = await Promise.all([
       supabase.from("workspaces").select("*").eq("id", id).single(),
       supabase
         .from("client_documents")
@@ -27,6 +27,12 @@ export async function GET(
         .select("*")
         .eq("workspace_id", id)
         .order("created_at", { ascending: true }),
+      supabase
+        .from("risk_classifications")
+        .select("*")
+        .eq("workspace_id", id)
+        .order("created_at", { ascending: false })
+        .limit(1),
     ]);
 
     if (wsRes.error || !wsRes.data) {
@@ -48,10 +54,16 @@ export async function GET(
       };
     }
 
+    const latestClassification =
+      !riskRes.error && riskRes.data && riskRes.data.length > 0
+        ? riskRes.data[0]
+        : null;
+
     return NextResponse.json({
       workspace: wsRes.data,
       documents: docsRes.data ?? [],
       latestAudit,
+      latestClassification,
       messages: chatRes.data ?? [],
     });
   } catch (err) {

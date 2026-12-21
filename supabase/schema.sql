@@ -108,6 +108,32 @@ create table if not exists chat_messages (
   created_at timestamptz not null default now()
 );
 
+-- 4b. EU AI Act Risk Tier Classifications
+create table if not exists risk_classifications (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  mode text not null check (mode in ('questionnaire', 'auto_rag')),
+  system_name text not null,
+  system_description text not null default '',
+  operator_role text not null check (operator_role in ('Provider', 'Deployer', 'Importer', 'Distributor')),
+  risk_tier text not null check (risk_tier in ('Prohibited', 'High-Risk', 'Limited-Risk', 'Minimal-Risk')),
+  gpai_flag text not null default 'none' check (gpai_flag in ('none', 'gpai', 'gpai_systemic')),
+  art6_derogation_claimed boolean not null default false,
+  confidence text not null default 'High' check (confidence in ('High', 'Medium', 'Low')),
+  summary text not null,
+  rationale text not null,
+  penalty_tier text not null,
+  compliance_deadline text not null,
+  triggered_provisions jsonb not null default '[]'::jsonb,
+  obligations jsonb not null default '[]'::jsonb,
+  citations jsonb not null default '[]'::jsonb,
+  answers jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_risk_classifications_workspace
+  on risk_classifications (workspace_id, created_at desc);
+
 -- 5. Indexes (HNSW for cosine similarity + GIN for keyword search)
 create index if not exists idx_regulation_chunks_embedding
   on regulation_chunks using hnsw (embedding vector_cosine_ops);
