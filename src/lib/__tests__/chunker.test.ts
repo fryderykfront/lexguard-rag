@@ -45,6 +45,21 @@ describe("chunkParsedPages", () => {
     assert.ok(chunks.length >= 3);
     assert.equal(chunks[0].content.length, 100);
   });
+
+  it("flushes short buffers before switching headings so prior text keeps its own heading", () => {
+    const pages = [
+      {
+        pageNumber: 1,
+        text: "§ 1 Postanowienia ogólne\n\nKrótki wstęp.\n\nArt. 14 Nadzór człowieka\n\nSystem AI podlega nadzorowi.",
+      },
+    ];
+    const chunks = chunkParsedPages(pages, 950, 100);
+    assert.equal(chunks.length, 2);
+    assert.equal(chunks[0].sectionHeading, "§ 1 Postanowienia ogólne");
+    assert.match(chunks[0].content, /Krótki wstęp/);
+    assert.equal(chunks[1].sectionHeading, "Art. 14 Nadzór człowieka");
+    assert.match(chunks[1].content, /nadzorowi/);
+  });
 });
 
 describe("parseUploadedDocument", () => {

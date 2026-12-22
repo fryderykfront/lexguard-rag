@@ -93,7 +93,92 @@ export async function parseUploadedDocument(
 }
 
 /**
- * Splits parsed pages into section-aware overlapping chunks (~900 chars)
+ * Returns a word-boundary-aligned tail of `text` of at most `overlapChars` chars
+ * so overlapping chunks never slice mid-word.
+ */
+function wordBoundaryTail(text: string, overlapChars: number): string {
+  if (overlapChars <= 0 || text.length <= overlapChars) return text.trim();
+  const raw = text.slice(-overlapChars);
+  const firstSpace = raw.search(/\s/);
+  if (firstSpace > 0 && firstSpace < raw.length - 1) {
+    return raw.slice(firstSpace + 1).trim();
+  }
+  return raw.trim();
+}
+
+/**
+ * Splits an oversized paragraph cleanly along sentence boundaries first,
+ * falling back to word-boundary windows only if a single sentence exceeds maxChunkChars.
+ */
+function splitLongParagraph(
+  para: string,
+  maxChunkChars: number,
+  overlapChars: number
+): string[] {
+  const sentences = para
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const pieces: string[] = [];
+  let acc = "";
+
+  const pushHardWindow = (longText: string) => {
+    let offset = 0;
+    while (offset < longText.length) {
+      let end = Math.min(offset + maxChunkChars, longText.length);
+      if (end < longText.length) {
+        const lastSpace = longText.lastIndexOf(" ", end);
+        if (lastSpace > offset + Math.floor(maxChunkChars * 0.5)) {
+          end = lastSpace;
+        }
+      }
+      const slice = longText.slice(offset, end).trim();
+      if (slice) pieces.push(slice);
+      if (end >= longText.length) break;
+
+      let nextOffset = Math.max(offset + 1, end - overlapChars);
+      const nextSpace = longText.indexOf(" ", nextOffset);
+      if (nextSpace !== -1 && nextSpace < end) {
+        nextOffset = nextSpace + 1;
+      }
+      offset = nextOffset;
+    }
+  };
+
+  for (const sentence of sentences) {
+    if (sentence.length > maxChunkChars) {
+      if (acc) {
+        pieces.push(acc);
+        acc = "";
+      }
+      pushHardWindow(sentence);
+      continue;
+    }
+
+    if (!acc) {
+      acc = sentence;
+    } else if (acc.length + sentence.length + 1 <= maxChunkChars) {
+      acc = `${acc} ${sentence}`;
+    } else {
+      pieces.push(acc);
+      const tail = wordBoundaryTail(acc, overlapChars);
+      acc =
+        tail && tail.length + sentence.length + 1 <= maxChunkChars
+          ? `${tail} ${sentence}`
+          : sentence;
+    }
+  }
+
+  if (acc.trim()) {
+    pieces.push(acc.trim());
+  }
+
+  return pieces;
+}
+
+/**
+ * Splits parsed pages into section-aware overlapping chunks (~950 chars)
  * so legal clauses stay intact with their heading and page number.
  */
 export function chunkParsedPages(
@@ -105,8 +190,9 @@ export function chunkParsedPages(
   let chunkIndex = 0;
   let currentHeading = "General";
 
+  // Supports Markdown headings, English & Polish legal numbering, §, Art., and Roman numerals
   const headingRegex =
-    /^(?:#{1,4}\s+.+|(?:Section|Article|Clause)\s+\d+[^\n]*|\d+(?:\.\d+)*\.?\s+[A-Z][^\n]{2,80})$/;
+    /^(?:#{1,4}\s+.+|(?:Section|Article|Clause|Chapter|Part|Annex|Schedule|Rozdział|Artykuł|Paragraf|Załącznik)\s+[0-9IVXLCa-z]+[^\n]*|(?:Art\.|§)\s*\d+[^\n]*|(?:[IVXLC]+|\d+(?:\.\d+)*)\.?\s+[A-ZĄĆĘŁŃÓŚŹŻ][^\n]{2,90})$/;
 
   for (const page of pages) {
     const paragraphs = page.text
@@ -129,7 +215,9 @@ export function chunkParsedPages(
 
     for (const para of paragraphs) {
       if (headingRegex.test(para) && para.length <= 120) {
-        if (buffer.trim().length > 180) {
+        // Always flush prior section content before switching headings so
+        // earlier paragraphs never inherit the new heading.
+        if (buffer.trim().length > 0) {
           flushBuffer();
           buffer = "";
         }
@@ -141,22 +229,30 @@ export function chunkParsedPages(
       } else {
         if (buffer) {
           flushBuffer();
-          const tail = buffer.slice(-overlapChars);
-          buffer = `${tail}\n\n${para}`;
-        } else {
-          // Single very long paragraph: split by sentences or hard window
-          let offset = 0;
-          while (offset < para.length) {
-            const slice = para.slice(offset, offset + maxChunkChars).trim();
-            if (slice) {
+          const tail = wordBoundaryTail(buffer, overlapChars);
+          if (tail && tail.length + para.length + 2 <= maxChunkChars) {
+            buffer = `${tail}\n\n${para}`;
+          } else if (para.length <= maxChunkChars) {
+            buffer = para;
+          } else {
+            for (const piece of splitLongParagraph(para, maxChunkChars, overlapChars)) {
               chunks.push({
                 chunkIndex: chunkIndex++,
                 pageNumber: page.pageNumber,
                 sectionHeading: currentHeading,
-                content: slice,
+                content: piece,
               });
             }
-            offset += maxChunkChars - overlapChars;
+            buffer = "";
+          }
+        } else {
+          for (const piece of splitLongParagraph(para, maxChunkChars, overlapChars)) {
+            chunks.push({
+              chunkIndex: chunkIndex++,
+              pageNumber: page.pageNumber,
+              sectionHeading: currentHeading,
+              content: piece,
+            });
           }
           buffer = "";
         }

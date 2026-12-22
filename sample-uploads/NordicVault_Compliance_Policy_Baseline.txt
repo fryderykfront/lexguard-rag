@@ -1,0 +1,36 @@
+NORDICVAULT AB - PRIVACY AND AI GOVERNANCE POLICY (BASELINE)
+Version: 3.2 (Approved)
+Effective Date: March 1, 2026
+Controller: NordicVault AB, Stockholm, Sweden
+
+1. Data Protection Officer and Governance
+
+NordicVault AB acts as Data Controller for personal data processed through our enterprise document-management platform. We have appointed an independent Data Protection Officer (DPO), Astrid Lindqvist, reachable at dpo@nordicvault-example.se. The DPO reports directly to the Board of Directors and oversees GDPR and EU AI Act compliance.
+
+2. Lawful Basis, Purpose Limitation, and Data Minimization
+
+We collect only personal data strictly necessary for contract performance (GDPR Art. 6(1)(b)), legal obligations (Art. 6(1)(c)), or where explicit, freely given, granular, and withdrawable opt-in consent has been obtained (Art. 6(1)(a) and Art. 7). Non-essential analytics and marketing cookies are disabled by default until the user actively consents via our cookie preference center. Special category data is not processed unless explicitly required and covered by an Art. 9(2) exception.
+
+3. Data Retention and Storage Limitation
+
+Account and billing records are retained only for the duration of the active subscription plus statutory accounting periods (7 years under Swedish bookkeeping law). Operational telemetry and access logs are automatically purged after 90 days. Upon account termination, all customer content is cryptographically erased within 30 days.
+
+4. Data Subject Rights (DSAR)
+
+Data subjects may exercise their rights of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability in JSON/CSV format (Art. 20), and objection (Art. 21) free of charge via our privacy portal or by emailing dpo@nordicvault-example.se. We respond without undue delay and within one (1) calendar month of receipt, with a maximum two-month extension only for demonstrably complex requests accompanied by timely notice.
+
+5. International Data Transfers
+
+Primary hosting and backups reside exclusively within EU data centers (Stockholm and Frankfurt). Where limited sub-processors process metadata outside the EEA, NordicVault relies on European Commission adequacy decisions or executes the 2021 EU Standard Contractual Clauses (SCCs) supplemented by Transfer Impact Assessments (TIAs) and end-to-end encryption with EU-held keys.
+
+6. Personal Data Breach Notification
+
+NordicVault maintains a 24/7 Incident Response Plan. Any confirmed personal data breach is assessed immediately and reported to the Swedish Authority for Privacy Protection (IMY) without undue delay and no later than 72 hours after awareness (GDPR Art. 33), unless unlikely to result in a risk to individuals' rights and freedoms. Where a breach is likely to result in a high risk to data subjects, affected individuals are notified directly without undue delay in plain language (GDPR Art. 34).
+
+7. AI Systems Transparency and Prohibited Practices
+
+NordicVault provides an optional AI document-summarization assistant. In accordance with EU AI Act Article 50, all AI-generated summaries are clearly labeled as machine-generated, and users are informed upfront when interacting with an AI feature. NordicVault strictly prohibits the development or deployment of any AI Act Article 5 prohibited practices, including social scoring, subliminal manipulation, untargeted facial-recognition scraping, or workplace emotion recognition.
+
+8. Human Oversight, Risk Management, and Logging
+
+Our AI features are strictly advisory and never make automated legal or similarly significant decisions under GDPR Article 22. Every AI workflow includes documented human-in-the-loop review, an emergency disable ("stop") control, and automated audit logging of model versions, inputs, and human overrides retained for at least 6 months. Prior to launching any new AI capability, our AI Governance Committee conducts a Risk Management assessment, data-quality bias check, and Data Protection Impact Assessment (DPIA) under GDPR Article 35.

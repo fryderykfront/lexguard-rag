@@ -1,0 +1,106 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 2014 >>
+stream
+BT /F2 16 Tf 1 0 0 1 56 782.0 Tm (FinPulse Lending Technologies Ltd. - AI Credit Scoring & Data) Tj ET
+BT /F2 16 Tf 1 0 0 1 56 760.0 Tm (Policy) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 733.0 Tm (Document ID: FP-POL-2026-04 | Status: Pre-Launch Draft | Jurisdiction: European Union) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 705.5 Tm (Section 1. Purpose and Automated Credit Scoring Engine) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 683.5 Tm (FinPulse Lending Technologies Ltd. \('FinPulse'\) operates an instant consumer lending) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 669.0 Tm (platform across the EU. To evaluate loan eligibility and determine personalized interest) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 654.5 Tm (rates within 15 seconds, FinPulse uses a proprietary deep-learning system called) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 640.0 Tm (ScoreMax v4. ScoreMax ingests applicant income statements, bank transaction histories,) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 625.5 Tm (postal codes, mobile device metadata, social media activity scores purchased from data) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 611.0 Tm (brokers, and historical repayment datasets.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 583.5 Tm (Section 2. Solely Automated Credit Decisions) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 561.5 Tm (All loan applications below EUR 50,000 are approved or rejected exclusively by ScoreMax) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 547.0 Tm (v4 with zero human involvement. To maintain operational efficiency and prevent gaming of) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 532.5 Tm (our underwriting criteria, rejected applicants receive a generic refusal message stating) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 518.0 Tm (only that they did not meet FinPulse internal criteria. Applicants cannot request human) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 503.5 Tm (reconsideration, contest the automated score, or obtain an explanation of the principal) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 489.0 Tm (factors that led to their rejection.) Tj ET
+BT /F1 8.5 Tf 1 0 0 1 56 36 Tm (FinPulse Lending Technologies Ltd. - Confidential Draft | Page 1 of 3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1981 >>
+stream
+BT /F2 12 Tf 1 0 0 1 56 778.0 Tm (Section 3. AI Model Governance, Testing, and Risk Management) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 756.0 Tm (ScoreMax v4 is trained on uncurated historical lending records dating back to 2012,) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 741.5 Tm (supplemented by scraped public web profiles. FinPulse treats ScoreMax as a standard) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 727.0 Tm (commercial analytics tool and has not conducted an EU AI Act Conformity Assessment,) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 712.5 Tm (Fundamental Rights Impact Assessment \(FRIA\), or bias audit across protected demographic) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 698.0 Tm (groups. Technical documentation is limited to internal engineering Slack threads and ad-) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 683.5 Tm (hoc Jupyter notebooks.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 656.0 Tm (Section 4. Human Oversight and Logging) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 634.0 Tm (Loan officers do not have the technical ability to view intermediate model confidence) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 619.5 Tm (scores or override ScoreMax v4 decisions. To minimize cloud storage expenses, inference) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 605.0 Tm (inputs, model versions, and decision outputs are purged every 72 hours, and no immutable) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 590.5 Tm (audit trail is maintained.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 563.0 Tm (Section 5. Data Retention and Secondary Use) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 541.0 Tm (All applicant financial records, identity documents, and rejected loan files are) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 526.5 Tm (retained indefinitely in our central data lake so that FinPulse and its commercial) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 512.0 Tm (partners can train future credit and marketing models. Applicants may not request) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 497.5 Tm (deletion of rejected application records.) Tj ET
+BT /F1 8.5 Tf 1 0 0 1 56 36 Tm (FinPulse Lending Technologies Ltd. - Confidential Draft | Page 2 of 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1560 >>
+stream
+BT /F2 12 Tf 1 0 0 1 56 778.0 Tm (Section 6. International Data Transfers) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 756.0 Tm (Applicant datasets are continuously replicated to our machine-learning research team in) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 741.5 Tm (Singapore and third-party scoring vendors in the United States. FinPulse relies on) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 727.0 Tm (standard vendor Terms of Service and has not executed EU Standard Contractual Clauses) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 712.5 Tm (\(SCCs\) or completed Transfer Impact Assessments.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 685.0 Tm (Section 7. Security Incidents and Breach Reporting) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 663.0 Tm (In the event of unauthorized access to applicant databases, FinPulse's engineering team) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 648.5 Tm (will patch the vulnerability silently and review the incident during the next semi-) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 634.0 Tm (annual board meeting. FinPulse does not commit to a fixed regulatory reporting deadline) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 619.5 Tm (and notifies affected borrowers only if required by a court order.) Tj ET
+BT /F2 12 Tf 1 0 0 1 56 592.0 Tm (Section 8. Contact and Data Protection Officer) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 570.0 Tm (FinPulse has not designated a Data Protection Officer or EU AI Act compliance officer.) Tj ET
+BT /F1 10 Tf 1 0 0 1 56 555.5 Tm (General inquiries may be sent to info@finpulse-example.eu.) Tj ET
+BT /F1 8.5 Tf 1 0 0 1 56 36 Tm (FinPulse Lending Technologies Ltd. - Confidential Draft | Page 3 of 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000000279 00000 n 
+0000002345 00000 n 
+0000002481 00000 n 
+0000004514 00000 n 
+0000004650 00000 n 
+0000006262 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+6399
+%%EOF

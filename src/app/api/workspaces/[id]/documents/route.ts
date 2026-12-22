@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { chunkParsedPages, parseUploadedDocument } from "@/lib/chunker";
-import { embedText, toPgVector } from "@/lib/gemini";
+import { embedBatch, toPgVector } from "@/lib/gemini";
 import { SAMPLE_CLIENT_POLICY } from "@/lib/regulations-seed";
+import { detectPromptInjection } from "@/lib/verification";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { enforceApiAccess } from "@/lib/auth";
 
 export const maxDuration = 60;
 
@@ -14,6 +17,11 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const authErr = await enforceApiAccess(req, { isMutation: true });
+    if (authErr) return authErr;
+    const rateErr = enforceRateLimit(req, "upload");
+    if (rateErr) return rateErr;
+
     const { id: workspaceId } = await context.params;
     const contentType = req.headers.get("content-type") || "";
 
@@ -107,34 +115,25 @@ export async function POST(
       );
     }
 
-    // 2. Embed chunks in small batches and insert into client_chunks
-    const chunkRows = [];
-    const batchSize = 5;
-    for (let i = 0; i < chunks.length; i += batchSize) {
-      const batch = chunks.slice(i, i + batchSize);
-      const embeddings = await Promise.all(
-        batch.map((c) =>
-          embedText(
-            `${filename} — ${c.sectionHeading} (p. ${c.pageNumber})\n${c.content}`,
-            "RETRIEVAL_DOCUMENT"
-          )
-        )
-      );
+    // 2. Scan for prompt-injection patterns and batch-embed chunks
+    const fullText = pages.map((p) => p.text).join("\n\n");
+    const injectionScan = detectPromptInjection(fullText);
 
-      for (let j = 0; j < batch.length; j++) {
-        const c = batch[j];
-        chunkRows.push({
-          workspace_id: workspaceId,
-          document_id: docRow.id,
-          filename,
-          chunk_index: c.chunkIndex,
-          page_number: c.pageNumber,
-          section_heading: c.sectionHeading,
-          content: c.content,
-          embedding: toPgVector(embeddings[j]),
-        });
-      }
-    }
+    const textsToEmbed = chunks.map(
+      (c) => `${filename} — ${c.sectionHeading} (p. ${c.pageNumber})\n${c.content}`
+    );
+    const embeddings = await embedBatch(textsToEmbed, "RETRIEVAL_DOCUMENT", 25);
+
+    const chunkRows = chunks.map((c, idx) => ({
+      workspace_id: workspaceId,
+      document_id: docRow.id,
+      filename,
+      chunk_index: c.chunkIndex,
+      page_number: c.pageNumber,
+      section_heading: c.sectionHeading,
+      content: c.content,
+      embedding: toPgVector(embeddings[idx]),
+    }));
 
     const { error: chunkErr } = await supabase
       .from("client_chunks")
@@ -149,7 +148,13 @@ export async function POST(
       );
     }
 
-    return NextResponse.json({ document: docRow }, { status: 201 });
+    return NextResponse.json(
+      {
+        document: docRow,
+        injectionWarning: injectionScan.flagged ? injectionScan.matches : null,
+      },
+      { status: 201 }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to process document" },
@@ -163,6 +168,12 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const authErr = await enforceApiAccess(req, {
+      isMutation: true,
+      isDestructive: true,
+    });
+    if (authErr) return authErr;
+
     const { id: workspaceId } = await context.params;
     const { searchParams } = new URL(req.url);
     const documentId = searchParams.get("documentId");

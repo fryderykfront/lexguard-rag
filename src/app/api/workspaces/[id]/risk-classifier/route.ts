@@ -4,6 +4,8 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { classifyAiSystemDeterministic } from "@/lib/ai-act-classifier";
 import { classifyWorkspaceAiSystemWithRag } from "@/lib/rag";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { enforceApiAccess } from "@/lib/auth";
 import type { RiskClassificationResult } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -40,6 +42,11 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const authErr = await enforceApiAccess(req, { isMutation: true });
+    if (authErr) return authErr;
+    const rateErr = enforceRateLimit(req, "risk");
+    if (rateErr) return rateErr;
+
     const { id: workspaceId } = await context.params;
     const body = await req.json().catch(() => ({}));
     const parsed = requestSchema.safeParse(body);

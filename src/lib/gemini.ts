@@ -21,6 +21,8 @@ export function getGeminiClient(): GoogleGenAI {
   return cachedAI;
 }
 
+export const PROMPT_VERSION = "v2.0.0";
+
 export function getChatModel(): string {
   return process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash-lite";
 }
@@ -91,6 +93,16 @@ export async function generateContentWithRetry(
 }
 
 /**
+ * Wrapper around Gemini generateContentStream with retry on initial stream open.
+ */
+export async function generateContentStreamWithRetry(
+  params: Parameters<GoogleGenAI["models"]["generateContentStream"]>[0]
+) {
+  const ai = getGeminiClient();
+  return withRetry(() => ai.models.generateContentStream(params));
+}
+
+/**
  * Generates a 768-dimensional embedding vector using Gemini's embedding model.
  */
 export async function embedText(
@@ -114,6 +126,50 @@ export async function embedText(
     throw new Error("Gemini returned an empty embedding vector.");
   }
   return values;
+}
+
+/**
+ * Batch-embeds multiple texts in fewer Gemini API calls (up to 50 per request),
+ * falling back to individual embedText calls only if the batch response count mismatches.
+ */
+export async function embedBatch(
+  texts: string[],
+  taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY" = "RETRIEVAL_DOCUMENT",
+  batchSize = 25
+): Promise<number[][]> {
+  if (texts.length === 0) return [];
+  const ai = getGeminiClient();
+  const results: number[][] = [];
+
+  for (let i = 0; i < texts.length; i += batchSize) {
+    const slice = texts.slice(i, i + batchSize);
+    try {
+      const response = await withRetry(() =>
+        ai.models.embedContent({
+          model: getEmbeddingModel(),
+          contents: slice,
+          config: {
+            taskType,
+            outputDimensionality: 768,
+          },
+        })
+      );
+      const vectors = response.embeddings?.map((e) => e.values ?? []) ?? [];
+      if (vectors.length === slice.length && vectors.every((v) => v.length > 0)) {
+        results.push(...vectors);
+        continue;
+      }
+    } catch {
+      // Fall back to per-item embedding for this slice
+    }
+
+    const fallbackVectors = await Promise.all(
+      slice.map((t) => embedText(t, taskType))
+    );
+    results.push(...fallbackVectors);
+  }
+
+  return results;
 }
 
 /**
@@ -163,6 +219,18 @@ export const AUDIT_FINDING_SCHEMA = {
       description:
         "Concrete drafting recommendation or sample clause wording to remediate the gap.",
     },
+    cited_regulation_ref_ids: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description:
+        "List of statutory excerpt IDs actually relied upon (e.g. ['R1', 'R2']).",
+    },
+    cited_client_ref_ids: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description:
+        "List of client document excerpt IDs actually relied upon (e.g. ['C1']), or empty array if none.",
+    },
   },
   required: [
     "status",
@@ -172,6 +240,8 @@ export const AUDIT_FINDING_SCHEMA = {
     "client_quote",
     "client_source",
     "remediation",
+    "cited_regulation_ref_ids",
+    "cited_client_ref_ids",
   ],
 };
 

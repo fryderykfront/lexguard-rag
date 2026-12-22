@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { enforceApiAccess } from "@/lib/auth";
 
 export async function GET(
   _req: Request,
@@ -75,10 +76,16 @@ export async function GET(
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const authErr = await enforceApiAccess(req, {
+      isMutation: true,
+      isDestructive: true,
+    });
+    if (authErr) return authErr;
+
     const { id } = await context.params;
     const supabase = getSupabaseAdmin();
 

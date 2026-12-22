@@ -19,6 +19,9 @@ create table if not exists regulation_chunks (
   regulation_id uuid not null references regulations(id) on delete cascade,
   regulation_code text not null,
   article_ref text not null,
+  article_number text, -- e.g. '14', '22', 'Annex III'
+  source_type text not null default 'official' check (source_type in ('official', 'digest')),
+  is_binding boolean not null default true,
   heading text not null,
   topic text not null,
   content text not null,
@@ -34,6 +37,8 @@ create table if not exists regulation_chunks (
 -- 2. Isolated Client Workspaces & Uploaded Documents
 create table if not exists workspaces (
   id uuid primary key default gen_random_uuid(),
+  owner_id uuid, -- references auth.users(id) when Supabase Auth is enabled
+  is_demo boolean not null default false,
   name text not null,
   client_name text not null,
   description text,
@@ -64,7 +69,7 @@ create table if not exists client_chunks (
   content text not null,
   embedding vector(768) not null,
   fts tsvector generated always as (
-    to_tsvector('english', coalesce(section_heading, '') || ' ' || coalesce(content, ''))
+    to_tsvector('simple', coalesce(section_heading, '') || ' ' || coalesce(content, ''))
   ) stored,
   created_at timestamptz not null default now()
 );
@@ -74,6 +79,7 @@ create table if not exists audit_runs (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references workspaces(id) on delete cascade,
   frameworks text[] not null,
+  status text not null default 'completed' check (status in ('running', 'completed', 'partial', 'failed')),
   summary jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
@@ -93,6 +99,11 @@ create table if not exists audit_findings (
   client_quote text,
   client_source text,
   remediation text not null,
+  quote_verified boolean not null default true,
+  model text,
+  prompt_version text,
+  review_status text not null default 'pending' check (review_status in ('pending', 'accepted', 'edited', 'rejected')),
+  reviewer_notes text,
   cited_regulation_chunk_ids uuid[] not null default '{}',
   cited_client_chunk_ids uuid[] not null default '{}',
   created_at timestamptz not null default now()
@@ -141,9 +152,11 @@ create index if not exists idx_regulation_chunks_fts
   on regulation_chunks using gin (fts);
 create index if not exists idx_regulation_chunks_code
   on regulation_chunks (regulation_code);
+create index if not exists idx_regulation_chunks_article
+  on regulation_chunks (regulation_code, article_number);
 
-create index if not exists idx_client_chunks_embedding
-  on client_chunks using hnsw (embedding vector_cosine_ops);
+-- Note: Intentionally omit a global HNSW index on client_chunks so per-workspace
+-- exact vector scans over idx_client_chunks_workspace achieve 100% recall across tenants.
 create index if not exists idx_client_chunks_fts
   on client_chunks using gin (fts);
 create index if not exists idx_client_chunks_workspace
@@ -174,6 +187,7 @@ returns table (
   rrf_score float
 )
 language sql stable
+security invoker
 as $$
 with vector_hits as (
   select
@@ -192,6 +206,7 @@ fts_hits as (
   from regulation_chunks rc
   where rc.regulation_code = any(filter_frameworks)
     and rc.fts @@ websearch_to_tsquery('english', query_text)
+  order by ts_rank_cd(rc.fts, websearch_to_tsquery('english', query_text)) desc
   limit least(match_count * 3, 30)
 ),
 combined as (
@@ -236,6 +251,7 @@ returns table (
   rrf_score float
 )
 language sql stable
+security invoker
 as $$
 with vector_hits as (
   select
@@ -250,10 +266,11 @@ with vector_hits as (
 fts_hits as (
   select
     cc.id,
-    row_number() over (order by ts_rank_cd(cc.fts, websearch_to_tsquery('english', query_text)) desc) as f_rank
+    row_number() over (order by ts_rank_cd(cc.fts, websearch_to_tsquery('simple', query_text)) desc) as f_rank
   from client_chunks cc
   where cc.workspace_id = target_workspace_id
-    and cc.fts @@ websearch_to_tsquery('english', query_text)
+    and cc.fts @@ websearch_to_tsquery('simple', query_text)
+  order by ts_rank_cd(cc.fts, websearch_to_tsquery('simple', query_text)) desc
   limit least(match_count * 3, 30)
 ),
 combined as (

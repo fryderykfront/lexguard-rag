@@ -30,23 +30,35 @@ export function DocumentUploader({
   const [loadingSample, setLoadingSample] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
-  async function handleFileUpload(file: File) {
+  async function handleFileUpload(files: FileList | File[]) {
+    const fileArray = Array.from(files);
+    if (fileArray.length === 0) return;
+
     setError(null);
+    setWarning(null);
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
+      for (const file of fileArray) {
+        const formData = new FormData();
+        formData.append("file", file);
 
-      const res = await fetch(`/api/workspaces/${workspaceId}/documents`, {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Upload failed");
+        const res = await fetch(`/api/workspaces/${workspaceId}/documents`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Upload failed for ${file.name}`);
+        }
+        onUploaded(data.document);
+        if (Array.isArray(data.injectionWarning) && data.injectionWarning.length > 0) {
+          setWarning(
+            `Security notice: "${file.name}" contains instruction-like text (${data.injectionWarning.join(", ")}). It will be treated strictly as untrusted data during audits.`
+          );
+        }
       }
-      onUploaded(data.document);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -110,17 +122,38 @@ export function DocumentUploader({
 
       {/* Drop / Click Zone */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={t.uploadClientPolicy}
         onClick={() => !uploading && fileInputRef.current?.click()}
-        className="group cursor-pointer rounded-md border border-dashed border-[var(--border-dashed)] bg-[var(--bg-subtle)] p-4 text-center transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !uploading) {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (!uploading && e.dataTransfer.files?.length) {
+            handleFileUpload(e.dataTransfer.files);
+          }
+        }}
+        className="group cursor-pointer rounded-md border border-dashed border-[var(--border-dashed)] bg-[var(--bg-subtle)] p-4 text-center transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)] focus:border-[var(--ink-primary)] focus:outline-none"
       >
         <input
           ref={fileInputRef}
           type="file"
+          multiple
           accept=".pdf,.docx,.txt,.md"
+          aria-label={t.uploadClientPolicy}
           className="hidden"
           onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleFileUpload(file);
+            if (e.target.files?.length) {
+              handleFileUpload(e.target.files);
+            }
           }}
         />
         {uploading ? (
@@ -157,6 +190,12 @@ export function DocumentUploader({
         )}
         {t.loadSamplePolicy}
       </button>
+
+      {warning && (
+        <div className="rounded-md border border-[var(--warn-border)] bg-[var(--warn-bg)] p-3 text-xs text-[var(--warn-text)]">
+          {warning}
+        </div>
+      )}
 
       {error && (
         <div className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger-text)]">

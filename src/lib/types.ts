@@ -63,6 +63,11 @@ export interface AuditFinding {
   client_quote: string | null;
   client_source: string | null;
   remediation: string;
+  quote_verified?: boolean;
+  model?: string | null;
+  prompt_version?: string | null;
+  review_status?: "pending" | "accepted" | "edited" | "rejected";
+  reviewer_notes?: string | null;
   cited_regulation_chunk_ids: string[];
   cited_client_chunk_ids: string[];
   created_at: string;
@@ -81,6 +86,7 @@ export interface AuditRun {
   id: string;
   workspace_id: string;
   frameworks: FrameworkCode[];
+  status?: "running" | "completed" | "partial" | "failed";
   summary: AuditSummary;
   created_at: string;
   findings: AuditFinding[];

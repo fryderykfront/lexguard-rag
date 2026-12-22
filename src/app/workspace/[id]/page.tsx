@@ -57,18 +57,7 @@ export default function WorkspacePage({
         setWorkspace(data.workspace);
         setDocuments(data.documents ?? []);
         setLatestAudit(data.latestAudit ?? null);
-        if (data.latestClassification) {
-          setLatestClassification(data.latestClassification);
-        } else {
-          try {
-            const cached = localStorage.getItem(`lexguard_risk_${id}`);
-            if (cached) {
-              setLatestClassification(JSON.parse(cached));
-            }
-          } catch {
-            // ignore localStorage read errors
-          }
-        }
+        setLatestClassification(data.latestClassification ?? null);
         setMessages(data.messages ?? []);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load workspace");
@@ -142,13 +131,13 @@ export default function WorkspacePage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             {/* Segmented View Switcher */}
-            <div className="flex rounded-md border border-[var(--border-hairline)] bg-[var(--bg-stone)] p-1">
+            <div className="flex shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-stone)] p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab("audit")}
-                className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition ${
                   activeTab === "audit"
                     ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -160,7 +149,7 @@ export default function WorkspacePage({
               <button
                 type="button"
                 onClick={() => setActiveTab("risk")}
-                className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition ${
                   activeTab === "risk"
                     ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -172,14 +161,14 @@ export default function WorkspacePage({
               <button
                 type="button"
                 onClick={() => setActiveTab("chat")}
-                className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition ${
                   activeTab === "chat"
                     ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs"
                     : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 <MessageSquareText className="h-3.5 w-3.5" />
-                {t.tabChat} ({messages.length})
+                {t.tabChat} ({Math.ceil(messages.length / 2)})
               </button>
             </div>
             <LanguageSwitcher />
@@ -187,6 +176,11 @@ export default function WorkspacePage({
           </div>
         </div>
       </header>
+
+      {/* Legal Disclaimer Banner */}
+      <div className="no-print border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-1.5 text-center text-[11px] text-[var(--ink-muted)]">
+        AI-assisted regulatory analysis — not legal advice. All findings, classifications, and citations require review by qualified legal counsel.
+      </div>
 
       {/* Main Grid */}
       <main className="mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-12">
@@ -225,14 +219,6 @@ export default function WorkspacePage({
               classification={latestClassification}
               onClassificationChange={(result) => {
                 setLatestClassification(result);
-                try {
-                  localStorage.setItem(
-                    `lexguard_risk_${workspace.id}`,
-                    JSON.stringify(result)
-                  );
-                } catch {
-                  // ignore localStorage write errors
-                }
               }}
               onInspectCitation={(cit) => setInspectedCitation(cit)}
             />
@@ -244,6 +230,7 @@ export default function WorkspacePage({
               onMessagesAdded={(uMsg, aMsg) =>
                 setMessages((prev) => [...prev, uMsg, aMsg])
               }
+              onMessagesCleared={() => setMessages([])}
               onInspectCitation={(cit) => setInspectedCitation(cit)}
             />
           )}

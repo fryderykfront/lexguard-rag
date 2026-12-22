@@ -10,41 +10,79 @@ dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 
 const OFFICIAL_TOPICS = ["Article", "Recital", "Annex", "Official Text"];
 
+interface EurLexState {
+  articleRef: string;
+  articleNumber: string | null;
+  topic: "Article" | "Recital" | "Annex" | "Official Text";
+  isBinding: boolean;
+}
+
+/**
+ * Heading-anchored structural metadata extractor for EUR-Lex texts.
+ * Only updates active Article/Annex/Recital state when an actual heading line
+ * appears (e.g. `Article 14` on its own line or start of paragraph), preventing
+ * inline cross-references ("referred to in Article 1") from mislabeling chunks.
+ */
 function extractEurLexMetadata(
   code: string,
   sectionHeading: string,
   content: string,
-  pageNumber: number
-): { articleRef: string; topic: string } {
-  const combined = `${sectionHeading}\n${content.slice(0, 300)}`;
-  const articleMatch = combined.match(/\bArticle\s+(\d+[a-z]?)\b/i);
-  if (articleMatch) {
+  pageNumber: number,
+  prevState: EurLexState | null
+): EurLexState {
+  // Check heading-anchored Article declaration (line starts with "Article N")
+  const headingArticle =
+    sectionHeading.match(/^\s*Article\s+(\d+[a-z]?)\b/i) ||
+    content.match(/(?:^|\n)\s*Article\s+(\d+[a-z]?)\s*(?:\n|$|—|-|:)/i);
+  if (headingArticle) {
+    const num = headingArticle[1];
     return {
-      articleRef: `${code} Art. ${articleMatch[1]}`,
+      articleRef: `${code} Art. ${num}`,
+      articleNumber: num,
       topic: "Article",
+      isBinding: true,
     };
   }
-  const annexMatch = combined.match(/\bANNEX\s+([IVXLC]+|\d+)\b/i);
-  if (annexMatch) {
+
+  // Check heading-anchored Annex declaration
+  const headingAnnex =
+    sectionHeading.match(/^\s*ANNEX\s+([IVXLC]+|\d+)\b/i) ||
+    content.match(/(?:^|\n)\s*ANNEX\s+([IVXLC]+|\d+)\s*(?:\n|$|—|-|:)/i);
+  if (headingAnnex) {
+    const annexId = headingAnnex[1].toUpperCase();
     return {
-      articleRef: `${code} Annex ${annexMatch[1].toUpperCase()}`,
+      articleRef: `${code} Annex ${annexId}`,
+      articleNumber: `Annex ${annexId}`,
       topic: "Annex",
+      isBinding: true,
     };
   }
-  const recitalMatch = combined.match(/^\s*\((\d{1,3})\)\s+/m);
-  if (recitalMatch) {
+
+  // Check recital header `(N)` at line start (non-binding interpretative preamble)
+  const recitalMatch = content.match(/(?:^|\n)\s*\((\d{1,3})\)\s+[A-Z]/);
+  if (recitalMatch && (!prevState || prevState.topic === "Recital" || prevState.topic === "Official Text")) {
     return {
       articleRef: `${code} Recital ${recitalMatch[1]}`,
+      articleNumber: `Recital ${recitalMatch[1]}`,
       topic: "Recital",
+      isBinding: false,
     };
   }
+
+  // Carry forward the active Article/Annex across continuation chunks
+  if (prevState && (prevState.topic === "Article" || prevState.topic === "Annex")) {
+    return prevState;
+  }
+
   const fallback =
     sectionHeading && sectionHeading !== "General"
       ? sectionHeading
       : `p. ${pageNumber}`;
   return {
     articleRef: `${code} ${fallback}`.slice(0, 120),
+    articleNumber: null,
     topic: "Official Text",
+    isBinding: true,
   };
 }
 
@@ -115,13 +153,24 @@ async function main() {
     from += pageSize;
   }
 
-  const pending = chunks
-    .map((c, idx) => ({
+  let eurLexState: EurLexState | null = null;
+  const annotated = chunks.map((c, idx) => {
+    eurLexState = extractEurLexMetadata(
+      code,
+      c.sectionHeading,
+      c.content,
+      c.pageNumber,
+      eurLexState
+    );
+    return {
       chunk: c,
       index: idx,
       heading: `${filename} — Chunk ${idx + 1} (p. ${c.pageNumber})`,
-    }))
-    .filter((item) => !existingHeadings.has(item.heading));
+      meta: eurLexState,
+    };
+  });
+
+  const pending = annotated.filter((item) => !existingHeadings.has(item.heading));
 
   const skipped = chunks.length - pending.length;
   if (skipped > 0) {
@@ -136,23 +185,20 @@ async function main() {
   for (let i = 0; i < pending.length; i += batchSize) {
     const batch = pending.slice(i, i + batchSize);
     const rows = await Promise.all(
-      batch.map(async ({ chunk, heading }) => {
-        const { articleRef, topic } = extractEurLexMetadata(
-          code,
-          chunk.sectionHeading,
-          chunk.content,
-          chunk.pageNumber
-        );
+      batch.map(async ({ chunk, heading, meta }) => {
         const embedding = await embedText(
-          `${articleRef}\n${chunk.content}`,
+          `${meta.articleRef}\n${chunk.content}`,
           "RETRIEVAL_DOCUMENT"
         );
         return {
           regulation_id: reg.id,
           regulation_code: code,
-          article_ref: articleRef,
+          article_ref: meta.articleRef,
+          article_number: meta.articleNumber,
+          source_type: "official",
+          is_binding: meta.isBinding,
           heading,
-          topic,
+          topic: meta.topic,
           content: chunk.content,
           metadata: { source: filename, pageNumber: chunk.pageNumber },
           embedding: toPgVector(embedding),
